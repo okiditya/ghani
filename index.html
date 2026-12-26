@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Belajar Berhitung Bersama Ghani!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (font ceria & sangat mudah dibaca anak) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Gaya dasar khusus game anak */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            min-height: 100dvh;
+            background: linear-gradient(135deg, #E0F2FE 0%, #FCE7F3 50%, #FEF3C7 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        /* Tombol empuk (chunky 3D button) */
+        .btn-chunky {
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, opacity 0.2s ease;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .btn-chunky:active:not(:disabled) {
+            transform: translateY(5px) scale(0.97);
+        }
+        .btn-chunky:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .shadow-pink { box-shadow: 0 7px 0 #DB2777, 0 12px 20px rgba(219, 39, 119, 0.25); }
+        .shadow-pink:active:not(:disabled) { box-shadow: 0 2px 0 #DB2777, 0 4px 10px rgba(219, 39, 119, 0.2); }
+
+        .shadow-blue { box-shadow: 0 7px 0 #0284C7, 0 12px 20px rgba(2, 132, 199, 0.25); }
+        .shadow-blue:active:not(:disabled) { box-shadow: 0 2px 0 #0284C7, 0 4px 10px rgba(2, 132, 199, 0.2); }
+
+        .shadow-green { box-shadow: 0 7px 0 #059669, 0 12px 20px rgba(5, 150, 105, 0.25); }
+        .shadow-green:active:not(:disabled) { box-shadow: 0 2px 0 #059669, 0 4px 10px rgba(5, 150, 105, 0.2); }
+
+        .shadow-purple { box-shadow: 0 7px 0 #7C3AED, 0 12px 20px rgba(124, 58, 237, 0.25); }
+        .shadow-purple:active:not(:disabled) { box-shadow: 0 2px 0 #7C3AED, 0 4px 10px rgba(124, 58, 237, 0.2); }
+
+        .shadow-yellow { box-shadow: 0 7px 0 #D97706, 0 12px 20px rgba(217, 119, 6, 0.25); }
+        .shadow-yellow:active:not(:disabled) { box-shadow: 0 2px 0 #D97706, 0 4px 10px rgba(217, 119, 6, 0.2); }
+
+        .shadow-white { box-shadow: 0 6px 0 #CBD5E1, 0 10px 16px rgba(15, 23, 42, 0.1); }
+        .shadow-white:active:not(:disabled) { box-shadow: 0 2px 0 #CBD5E1, 0 4px 8px rgba(15, 23, 42, 0.1); }
+
+        /* Animasi mengambang */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .float-anim { animation: float 3s ease-in-out infinite; }
+
+        /* Animasi goyang (saat jawaban salah) */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .shake-anim { animation: shake 0.4s ease-in-out; }
+
+        /* Animasi pop muncul */
+        @keyframes popIn {
+            0% { transform: scale(0.6); opacity: 0; }
+            70% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-in { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+        /* Lencana angka di atas benda saat dihitung */
+        .count-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 28px;
+            height: 28px;
+            border-radius: 9999px;
+            background: #EC4899;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid white;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+            animation: popIn 0.25s ease-out;
+        }
+
+        /* Animasi konfeti */
+        @keyframes confettiFall {
+            0% { transform: translateY(-10vh) rotate(0deg) scale(1); opacity: 1; }
+            85% { opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg) scale(0.8); opacity: 0; }
+        }
+        .confetti-piece {
+            position: fixed;
+            top: -20px;
+            z-index: 60;
+            pointer-events: none;
+            animation: confettiFall linear forwards;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between p-3 sm:p-5 text-slate-800">
+
+    <!-- ================= CONTAINER KONFETI ================= -->
+    <div id="confettiContainer" class="fixed inset-0 pointer-events-none overflow-hidden z-50" aria-hidden="true"></div>
+
+    <!-- ================= HEADER ATAS ================= -->
+    <header class="w-full max-w-4xl flex items-center justify-between gap-2 mb-3 sm:mb-5 z-10">
+        <!-- Tombol Kembali ke Menu (tersembunyi saat di menu utama) -->
+        <button id="btnHome" onclick="goHome()" class="hidden btn-chunky shadow-white bg-white border-4 border-sky-200 text-sky-600 rounded-full px-4 py-2 sm:px-5 sm:py-2.5 font-bold text-base sm:text-xl flex items-center gap-2">
+            <span>🏠</span>
+            <span class="hidden sm:inline">Menu</span>
+        </button>
+
+        <!-- Identitas Khusus Ghani saat di Menu Utama -->
+        <div id="headerBrand" class="flex items-center gap-2 bg-white/80 backdrop-blur px-4 py-2 rounded-full border-4 border-white shadow-sm">
+            <span class="text-2xl sm:text-3xl">👑</span>
+            <span class="text-lg sm:text-2xl font-bold text-pink-600">Untuk Ghani</span>
+        </div>
+
+        <!-- Kanan: Bintang & Toggle Suara -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Jumlah Bintang Ghani -->
+            <div class="bg-amber-100 border-4 border-white rounded-full px-3.5 py-1.5 sm:px-5 sm:py-2 shadow-sm flex items-center gap-1.5">
+                <span class="text-xl sm:text-2xl">⭐</span>
+                <span id="starCount" class="text-xl sm:text-2xl font-bold text-amber-700">0</span>
+            </div>
+
+            <!-- Tombol Toggle Suara ON/OFF -->
+            <button id="btnSoundToggle" onclick="toggleSound()" aria-label="Suara On/Off" class="btn-chunky shadow-white bg-white border-4 border-emerald-200 text-emerald-600 rounded-full w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center text-2xl">
+                <span id="soundIcon">🔊</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ================= KONTEN UTAMA ================= -->
+    <main class="w-full max-w-4xl flex-1 flex flex-col items-center justify-center z-10">
+
+        <!-- 1. MENU UTAMA -->
+        <section id="screenMenu" class="w-full flex flex-col items-center text-center gap-4 sm:gap-6 pop-in">
+            <div class="float-anim">
+                <div class="text-4xl sm:text-6xl mb-1">👑 ⭐ 🎈</div>
+                <h1 class="text-3xl sm:text-5xl md:text-6xl font-bold text-indigo-600 leading-tight drop-shadow-sm">
+                    Belajar Berhitung<br>
+                    <span class="text-pink-500">Bersama Ghani!</span>
+                </h1>
+                <p class="text-base sm:text-xl text-slate-600 mt-2 font-medium">Ayo pilih permainan seru untuk Ghani 👇</p>
+            </div>
+
+            <!-- Tombol Sapa Ghani -->
+            <button onclick="greetGhani()" class="btn-chunky shadow-yellow bg-gradient-to-b from-amber-300 to-amber-400 text-amber-900 border-4 border-white rounded-full px-6 py-3 sm:px-8 sm:py-3.5 text-lg sm:text-2xl font-bold flex items-center gap-2.5">
+                <span class="text-2xl sm:text-3xl">🔊</span>
+                <span>Sapa Ghani</span>
+            </button>
+
+            <!-- 3 Tombol Mode Permainan -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 w-full max-w-3xl mt-1">
+                <!-- Mode 1: Hitung Benda -->
+                <button onclick="startMode('hitung')" class="btn-chunky shadow-pink bg-gradient-to-b from-pink-400 to-pink-500 text-white rounded-[2rem] p-5 sm:p-7 flex flex-row sm:flex-col items-center justify-start sm:justify-center gap-4 sm:gap-3 border-4 border-white text-left sm:text-center">
+                    <div class="text-5xl sm:text-6xl drop-shadow">🍎</div>
+                    <div>
+                        <div class="text-2xl sm:text-2xl font-bold">Hitung Benda</div>
+                        <span class="inline-block bg-white/25 px-3 py-0.5 rounded-full text-sm mt-1">Angka 1 - 10</span>
+                    </div>
+                </button>
+
+                <!-- Mode 2: Kenali Angka -->
+                <button onclick="startMode('kenal')" class="btn-chunky shadow-green bg-gradient-to-b from-emerald-400 to-emerald-500 text-white rounded-[2rem] p-5 sm:p-7 flex flex-row sm:flex-col items-center justify-start sm:justify-center gap-4 sm:gap-3 border-4 border-white text-left sm:text-center">
+                    <div class="text-5xl sm:text-6xl drop-shadow">🔢</div>
+                    <div>
+                        <div class="text-2xl sm:text-2xl font-bold">Kenali Angka</div>
+                        <span class="inline-block bg-white/25 px-3 py-0.5 rounded-full text-sm mt-1">Dengar & Pilih</span>
+                    </div>
+                </button>
+
+                <!-- Mode 3: Tambah Seru -->
+                <button onclick="startMode('tambah')" class="btn-chunky shadow-purple bg-gradient-to-b from-violet-400 to-violet-500 text-white rounded-[2rem] p-5 sm:p-7 flex flex-row sm:flex-col items-center justify-start sm:justify-center gap-4 sm:gap-3 border-4 border-white text-left sm:text-center">
+                    <div class="text-5xl sm:text-6xl drop-shadow">➕</div>
+                    <div>
+                        <div class="text-2xl sm:text-2xl font-bold">Tambah Seru</div>
+                        <span class="inline-block bg-white/25 px-3 py-0.5 rounded-full text-sm mt-1">Hasil Maks. 10</span>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. AREA PERMAINAN (Hitung Benda, Kenali Angka, Tambah Seru) -->
+        <section id="screenGame" class="hidden w-full flex flex-col items-center gap-4 sm:gap-6">
+
+            <!-- Kartu Soal + Tombol Ulangi Suara -->
+            <button onclick="repeatQuestion()" class="btn-chunky shadow-white w-full max-w-2xl bg-white/95 border-4 border-sky-200 rounded-[2rem] px-5 py-4 sm:px-7 sm:py-5 flex items-center justify-between gap-3 text-left">
+                <div class="flex-1">
+                    <div id="modeBadge" class="inline-block text-xs sm:text-sm font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-pink-100 text-pink-600 mb-1">
+                        Hitung Benda
+                    </div>
+                    <h2 id="questionText" class="text-xl sm:text-3xl font-bold text-slate-700 leading-snug">
+                        Ghani, ada berapa apel ya?
+                    </h2>
+                </div>
+                <div class="shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-sky-400 text-white flex items-center justify-center text-2xl sm:text-3xl shadow-md">
+                    🔊
+                </div>
+            </button>
+
+            <!-- Area Visual Soal (Benda / Angka Besar / Penjumlahan) -->
+            <div id="visualStage" class="w-full max-w-2xl min-h-[160px] sm:min-h-[210px] bg-white/80 backdrop-blur border-4 border-white rounded-[2rem] p-4 sm:p-6 shadow-md flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                <!-- Diisi secara dinamis oleh JavaScript -->
+            </div>
+
+            <!-- 3 Pilihan Jawaban Besar (Selalu Unik & Tanpa Duplikat) -->
+            <div id="optionsContainer" class="grid grid-cols-3 gap-3 sm:gap-5 w-full max-w-xl mt-1">
+                <!-- Diisi secara dinamis oleh JavaScript -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= FOOTER RINGKAS ================= -->
+    <footer class="w-full text-center text-xs sm:text-sm text-slate-500 font-medium mt-4 z-10">
+        Dibuat khusus untuk Ghani belajar berhitung dengan gembira 💖
+    </footer>
+
+    <!-- ================= MODAL PUJIAN / PERAYAAN ================= -->
+    <div id="feedbackModal" class="hidden fixed inset-0 bg-slate-900/35 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
+        <div class="pop-in bg-white border-8 border-amber-300 rounded-[2.5rem] p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl">
+            <div id="feedbackEmoji" class="text-6xl sm:text-7xl mb-2">🎉</div>
+            <h3 id="feedbackTitle" class="text-3xl sm:text-4xl font-bold text-pink-600 mb-1">Hebat Ghani!</h3>
+            <p id="feedbackSub" class="text-lg sm:text-xl text-slate-600 font-medium">Kamu dapat 1 bintang ⭐</p>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT ================= -->
+    <script>
+        /* =========================================================
+           1. DATA & KONFIGURASI GAME
+           ========================================================= */
+        const numberWords = [
+            "", "satu", "dua", "tiga", "empat", "lima",
+            "enam", "tujuh", "delapan", "sembilan", "sepuluh"
+        ];
+
+        const themes = [
+            { emoji: "🍎", name: "apel" },
+            { emoji: "🚗", name: "mobil" },
+            { emoji: "🐱", name: "kucing" },
+            { emoji: "⭐", name: "bintang" },
+            { emoji: "🍩", name: "donat" },
+            { emoji: "✈️", name: "pesawat" },
+            { emoji: "🐰", name: "kelinci" },
+            { emoji: "🍓", name: "stroberi" },
+            { emoji: "🦆", name: "bebek" },
+            { emoji: "🦋", name: "kupu-kupu" },
+            { emoji: "🌻", name: "bunga" },
+            { emoji: "🎈", name: "balon" }
+        ];
+
+        const praises = [
+            "Hebat sekali Ghani!",
+            "Pintar, Ghani!",
+            "Horeee! Ghani benar!",
+            "Keren sekali Ghani!"
+        ];
+
+        const tryAgainPhrases = [
+            "Ayo coba lagi ya, Ghani!",
+            "Hampir benar Ghani, yuk hitung pelan-pelan!",
+            "Belum tepat Ghani, coba tombol yang lain ya!"
+        ];
+
+        const state = {
+            mode: 'menu',         // 'menu' | 'hitung' | 'kenal' | 'tambah'
+            stars: 0,
+            soundOn: true,
+            currentTarget: 0,
+            currentTheme: null,
+            currentQuestionSpeech: "",
+            countedNumber: 0,
+            isLocked: false,      // Anti double-click / spam klik
+            nextQuestionTimer: null
+        };
+
+        /* =========================================================
+           2. WEB SPEECH API (SUARA BAHASA INDONESIA YANG STABIL)
+           ========================================================= */
+        let cachedVoice = null;
+        let speechSupported = ('speechSynthesis' in window);
+
+        function loadVoices() {
+            if (!speechSupported) return;
+            try {
+                const voices = window.speechSynthesis.getVoices();
+                if (!voices || voices.length === 0) return;
+                // Prioritaskan suara Bahasa Indonesia
+                cachedVoice =
+                    voices.find(v => v.lang && v.lang.toLowerCase() === 'id-id') ||
+                    voices.find(v => v.lang && v.lang.toLowerCase().startsWith('id')) ||
+                    voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ms')) ||
+                    null;
+            } catch (e) {
+                console.warn("Gagal memuat daftar suara:", e);
+            }
+        }
+
+        if (speechSupported) {
+            loadVoices();
+            // Penting untuk Chrome/Android/Safari yang memuat voices secara asynchronous
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        function stopSpeech() {
+            if (!speechSupported) return;
+            try {
+                window.speechSynthesis.cancel();
+            } catch (e) {
+                // Abaikan error jika cancel dipanggil saat belum siap
+            }
+        }
+
+        function speak(text) {
+            if (!state.soundOn || !speechSupported || !text) return;
+            try {
+                // Selalu batalkan suara sebelumnya agar tidak menumpuk atau macet
+                window.speechSynthesis.cancel();
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'id-ID';
+                utterance.rate = 0.92;  // Sedikit pelan agar jelas untuk anak 4 tahun
+                utterance.pitch = 1.15; // Nada ramah & ceria
+                utterance.volume = 1;
+
+                if (cachedVoice) {
+                    utterance.voice = cachedVoice;
+                }
+
+                utterance.onerror = function (err) {
+                    // Cegah freeze / error di console saat dibatalkan berulang kali
+                    if (err && err.error !== 'interrupted' && err.error !== 'canceled') {
+                        console.warn("Speech error:", err.error);
+                    }
+                };
+
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                console.warn("SpeechSynthesis tidak tersedia:", e);
+            }
+        }
+
+        /* =========================================================
+           3. AUDIO CONTEXT (EFEK SUARA LEMBUT AMAN AUTOPLAY)
+           ========================================================= */
+        let audioCtx = null;
+
+        function ensureAudioCtx() {
+            if (!state.soundOn) return null;
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return null;
+                if (!audioCtx) {
+                    audioCtx = new AudioContextClass();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+                return audioCtx;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function playTone(freq, duration, type = 'sine', delay = 0, volume = 0.12) {
+            const ctx = ensureAudioCtx();
+            if (!ctx) return;
+            try {
+                const now = ctx.currentTime + delay;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + duration + 0.02);
+            } catch (e) {
+                // Jangan sampai error audio menghentikan game
+            }
+        }
+
+        function sfxClick() {
+            playTone(520, 0.08, 'sine', 0, 0.09);
+        }
+
+        function sfxCount(num) {
+            playTone(360 + (num * 38), 0.12, 'triangle', 0, 0.1);
+        }
+
+        function sfxCorrect() {
+            playTone(523.25, 0.14, 'triangle', 0, 0.14);    // C5
+            playTone(659.25, 0.14, 'triangle', 0.1, 0.14);  // E5
+            playTone(783.99, 0.18, 'triangle', 0.2, 0.14);  // G5
+            playTone(1046.50, 0.28, 'sine', 0.3, 0.15);     // C6
+        }
+
+        function sfxWrong() {
+            playTone(280, 0.16, 'sine', 0, 0.1);
+            playTone(220, 0.22, 'sine', 0.12, 0.1);
+        }
+
+        /* =========================================================
+           4. KONTROL SUARA & NAVIGASI
+           ========================================================= */
+        function toggleSound() {
+            state.soundOn = !state.soundOn;
+            document.getElementById('soundIcon').textContent = state.soundOn ? '🔊' : '🔇';
+            if (state.soundOn) {
+                ensureAudioCtx();
+                sfxClick();
+                speak("Suara aktif!");
+            } else {
+                stopSpeech();
+            }
+        }
+
+        function greetGhani() {
+            ensureAudioCtx();
+            sfxClick();
+            speak("Halo Ghani! Selamat datang di game belajar berhitung. Ayo kita bermain bersama!");
+        }
+
+        function goHome() {
+            ensureAudioCtx();
+            sfxClick();
+            clearTimeout(state.nextQuestionTimer);
+            hideFeedback();
+            state.mode = 'menu';
+            state.isLocked = false;
+
+            document.getElementById('screenGame').classList.add('hidden');
+            document.getElementById('screenMenu').classList.remove('hidden');
+            document.getElementById('btnHome').classList.add('hidden');
+            document.getElementById('headerBrand').classList.remove('hidden');
+
+            speak("Halo Ghani, mau main yang mana lagi?");
+        }
+
+        function startMode(mode) {
+            ensureAudioCtx();
+            sfxClick();
+            clearTimeout(state.nextQuestionTimer);
+            hideFeedback();
+            state.mode = mode;
+            state.isLocked = false;
+
+            document.getElementById('screenMenu').classList.add('hidden');
+            document.getElementById('screenGame').classList.remove('hidden');
+            document.getElementById('btnHome').classList.remove('hidden');
+            document.getElementById('headerBrand').classList.add('hidden');
+
+            nextQuestion();
+        }
+
+        function repeatQuestion() {
+            ensureAudioCtx();
+            sfxClick();
+            if (state.currentQuestionSpeech) {
+                speak(state.currentQuestionSpeech);
+            }
+        }
+
+        /* =========================================================
+           5. GENERATOR 3 PILIHAN JAWABAN UNIK (TANPA DUPLIKAT)
+           ========================================================= */
+        function generateUniqueOptions(correct, min = 1, max = 10) {
+            const options = new Set([correct]);
+            let safety = 0;
+            while (options.size < 3 && safety < 100) {
+                safety++;
+                // Beri angka pengecoh yang tidak terlalu jauh agar ramah anak 4 tahun
+                const delta = Math.floor(Math.random() * 5) - 2; // -2 .. +2
+                let candidate = correct + delta;
+                if (candidate < min || candidate > max || options.has(candidate)) {
+                    candidate = Math.floor(Math.random() * (max - min + 1)) + min;
+                }
+                options.add(candidate);
+            }
+            // Acak urutan array (Fisher-Yates shuffle)
+            const arr = Array.from(options);
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function renderOptions(correct) {
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+            const opts = generateUniqueOptions(correct, 1, 10);
+            const styles = [
+                'bg-pink-400 shadow-pink',
+                'bg-sky-400 shadow-blue',
+                'bg-emerald-400 shadow-green'
+            ];
+
+            opts.forEach((num, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `btn-chunky ${styles[idx % styles.length]} text-white rounded-[1.8rem] py-5 sm:py-7 text-4xl sm:text-5xl font-bold border-4 border-white`;
+                btn.textContent = num;
+                btn.onclick = () => checkAnswer(num, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function setOptionsDisabled(disabled) {
+            const buttons = document.querySelectorAll('#optionsContainer button');
+            buttons.forEach(btn => { btn.disabled = disabled; });
+        }
+
+        /* =========================================================
+           6. LOGIKA 3 MODE PERMAINAN
+           ========================================================= */
+        function nextQuestion() {
+            state.isLocked = false;
+            setOptionsDisabled(false);
+
+            const stage = document.getElementById('visualStage');
+            const badge = document.getElementById('modeBadge');
+            const qText = document.getElementById('questionText');
+            stage.innerHTML = '';
+
+            if (state.mode === 'hitung') {
+                // Mode 1: Hitung Benda (1 - 10)
+                badge.textContent = 'Hitung Benda';
+                badge.className = 'inline-block text-xs sm:text-sm font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-pink-100 text-pink-600 mb-1';
+
+                state.countedNumber = 0;
+                state.currentTheme = themes[Math.floor(Math.random() * themes.length)];
+                state.currentTarget = Math.floor(Math.random() * 10) + 1;
+
+                const speech = `Ghani, ayo hitung ada berapa ${state.currentTheme.name}!`;
+                state.currentQuestionSpeech = speech;
+                qText.textContent = `Ada berapa ${state.currentTheme.name}?`;
+
+                for (let i = 0; i < state.currentTarget; i++) {
+                    const item = document.createElement('button');
+                    item.type = 'button';
+                    item.className = 'relative bg-amber-50 hover:bg-amber-100 border-4 border-white rounded-2xl w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center text-4xl sm:text-5xl shadow-sm active:scale-90 transition pop-in';
+                    item.textContent = state.currentTheme.emoji;
+                    item.dataset.counted = '0';
+                    item.onclick = () => {
+                        if (state.isLocked || item.dataset.counted === '1') return;
+                        ensureAudioCtx();
+                        state.countedNumber++;
+                        item.dataset.counted = '1';
+                        sfxCount(state.countedNumber);
+                        speak(numberWords[state.countedNumber]);
+
+                        const numBadge = document.createElement('span');
+                        numBadge.className = 'count-badge';
+                        numBadge.textContent = state.countedNumber;
+                        item.appendChild(numBadge);
+                    };
+                    stage.appendChild(item);
+                }
+
+                renderOptions(state.currentTarget);
+                setTimeout(() => speak(speech), 200);
+
+            } else if (state.mode === 'kenal') {
+                // Mode 2: Kenali Angka (1 - 10)
+                badge.textContent = 'Kenali Angka';
+                badge.className = 'inline-block text-xs sm:text-sm font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-700 mb-1';
+
+                state.currentTarget = Math.floor(Math.random() * 10) + 1;
+                const speech = `Ghani, mana angka ${numberWords[state.currentTarget]}?`;
+                state.currentQuestionSpeech = speech;
+                qText.textContent = `Ghani, mana angka ${numberWords[state.currentTarget]}?`;
+
+                const bigSpeaker = document.createElement('button');
+                bigSpeaker.type = 'button';
+                bigSpeaker.className = 'btn-chunky shadow-green bg-gradient-to-b from-emerald-300 to-emerald-400 text-white border-4 border-white rounded-[2rem] px-8 py-6 flex flex-col items-center gap-2';
+                bigSpeaker.innerHTML = `<span class="text-6xl sm:text-7xl">🔊</span><span class="text-lg sm:text-xl font-bold">Dengar Angka</span>`;
+                bigSpeaker.onclick = repeatQuestion;
+                stage.appendChild(bigSpeaker);
+
+                renderOptions(state.currentTarget);
+                setTimeout(() => speak(speech), 200);
+
+            } else if (state.mode === 'tambah') {
+                // Mode 3: Tambah Seru (hasil maksimal 10)
+                badge.textContent = 'Tambah Seru';
+                badge.className = 'inline-block text-xs sm:text-sm font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-violet-100 text-violet-700 mb-1';
+
+                const a = Math.floor(Math.random() * 5) + 1;          // 1 - 5
+                const maxB = Math.min(5, 10 - a);
+                const b = Math.floor(Math.random() * maxB) + 1;       // hasil maks 10
+                state.currentTarget = a + b;
+                state.currentTheme = themes[Math.floor(Math.random() * themes.length)];
+
+                const speech = `Ghani, ${numberWords[a]} ditambah ${numberWords[b]} sama dengan berapa ya?`;
+                state.currentQuestionSpeech = speech;
+                qText.textContent = `${a} + ${b} = ?`;
+
+                const groupA = document.createElement('div');
+                groupA.className = 'bg-pink-50 border-2 border-pink-200 rounded-2xl p-2.5 sm:p-3 flex flex-wrap justify-center gap-1.5 max-w-[160px] sm:max-w-[200px]';
+                for (let i = 0; i < a; i++) {
+                    const span = document.createElement('span');
+                    span.className = 'text-3xl sm:text-4xl';
+                    span.textContent = state.currentTheme.emoji;
+                    groupA.appendChild(span);
+                }
+
+                const plusSign = document.createElement('div');
+                plusSign.className = 'text-4xl sm:text-5xl font-bold text-violet-600 px-1';
+                plusSign.textContent = '+';
+
+                const groupB = document.createElement('div');
+                groupB.className = 'bg-sky-50 border-2 border-sky-200 rounded-2xl p-2.5 sm:p-3 flex flex-wrap justify-center gap-1.5 max-w-[160px] sm:max-w-[200px]';
+                for (let i = 0; i < b; i++) {
+                    const span = document.createElement('span');
+                    span.className = 'text-3xl sm:text-4xl';
+                    span.textContent = state.currentTheme.emoji;
+                    groupB.appendChild(span);
+                }
+
+                stage.appendChild(groupA);
+                stage.appendChild(plusSign);
+                stage.appendChild(groupB);
+
+                renderOptions(state.currentTarget);
+                setTimeout(() => speak(speech), 200);
+            }
+        }
+
+        /* =========================================================
+           7. CEK JAWABAN (ANTI DOUBLE-CLICK & PERAYAAN 5 BINTANG)
+           ========================================================= */
+        function checkAnswer(selected, btnElement) {
+            if (state.isLocked) return;
+            ensureAudioCtx();
+
+            if (selected === state.currentTarget) {
+                // Langsung kunci agar spam klik tidak menambah bintang ganda
+                state.isLocked = true;
+                setOptionsDisabled(true);
+
+                state.stars++;
+                document.getElementById('starCount').textContent = state.stars;
+
+                sfxCorrect();
+
+                const isMilestone = (state.stars > 0 && state.stars % 5 === 0);
+                launchConfetti(isMilestone ? 55 : 28);
+
+                const praise = isMilestone
+                    ? `Luar biasa Ghani! Sudah ${state.stars} bintang! Kamu hebat sekali!`
+                    : praises[Math.floor(Math.random() * praises.length)];
+
+                speak(praise);
+                showFeedback(
+                    isMilestone ? '👑' : '🎉',
+                    isMilestone ? 'Luar Biasa Ghani!' : 'Hebat Ghani!',
+                    isMilestone ? `Hore! ${state.stars} bintang untuk Ghani! ⭐⭐⭐` : 'Kamu dapat 1 bintang ⭐'
+                );
+
+                clearTimeout(state.nextQuestionTimer);
+                state.nextQuestionTimer = setTimeout(() => {
+                    hideFeedback();
+                    nextQuestion();
+                }, isMilestone ? 3000 : 2100);
+
+            } else {
+                sfxWrong();
+                btnElement.classList.remove('shake-anim');
+                void btnElement.offsetWidth; // trigger reflow
+                btnElement.classList.add('shake-anim');
+                speak(tryAgainPhrases[Math.floor(Math.random() * tryAgainPhrases.length)]);
+            }
+        }
+
+        function showFeedback(emoji, title, subtitle) {
+            document.getElementById('feedbackEmoji').textContent = emoji;
+            document.getElementById('feedbackTitle').textContent = title;
+            document.getElementById('feedbackSub').textContent = subtitle;
+            document.getElementById('feedbackModal').classList.remove('hidden');
+        }
+
+        function hideFeedback() {
+            document.getElementById('feedbackModal').classList.add('hidden');
+        }
+
+        /* =========================================================
+           8. KONFETI DENGAN PEMBERSIHAN OTOMATIS (ANTI LAG)
+           ========================================================= */
+        function launchConfetti(count = 28) {
+            const container = document.getElementById('confettiContainer');
+            const colors = ['#F472B6', '#38BDF8', '#34D399', '#FBBF24', '#A78BFA', '#FB7185'];
+
+            for (let i = 0; i < count; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+
+                const size = Math.random() * 10 + 8;
+                const duration = Math.random() * 1.1 + 1.4; // 1.4s - 2.5s
+                const delay = Math.random() * 0.25;
+
+                piece.style.width = `${size}px`;
+                piece.style.height = `${size * 0.6}px`;
+                piece.style.left = `${Math.random() * 100}vw`;
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '3px';
+                piece.style.animationDuration = `${duration}s`;
+                piece.style.animationDelay = `${delay}s`;
+
+                container.appendChild(piece);
+
+                // Bersihkan elemen setelah animasi selesai agar tidak membebani memori
+                const cleanupMs = (duration + delay) * 1000 + 150;
+                setTimeout(() => {
+                    if (piece.parentNode) piece.parentNode.removeChild(piece);
+                }, cleanupMs);
+            }
+        }
+    </script>
+</body>
+</html>
