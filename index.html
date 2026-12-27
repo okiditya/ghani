@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Belajar Berhitung Bersama Ghani!</title>
+    <title>Belajar Seru Bersama Ghani!</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Fredoka (font ceria & sangat mudah dibaca anak) -->
@@ -53,8 +53,20 @@
         .shadow-purple { box-shadow: 0 7px 0 #7C3AED, 0 12px 20px rgba(124, 58, 237, 0.25); }
         .shadow-purple:active:not(:disabled) { box-shadow: 0 2px 0 #7C3AED, 0 4px 10px rgba(124, 58, 237, 0.2); }
 
+        .shadow-orange { box-shadow: 0 7px 0 #EA580C, 0 12px 20px rgba(234, 88, 12, 0.25); }
+        .shadow-orange:active:not(:disabled) { box-shadow: 0 2px 0 #EA580C, 0 4px 10px rgba(234, 88, 12, 0.2); }
+
+        .shadow-teal { box-shadow: 0 7px 0 #0D9488, 0 12px 20px rgba(13, 148, 136, 0.25); }
+        .shadow-teal:active:not(:disabled) { box-shadow: 0 2px 0 #0D9488, 0 4px 10px rgba(13, 148, 136, 0.2); }
+
         .shadow-yellow { box-shadow: 0 7px 0 #D97706, 0 12px 20px rgba(217, 119, 6, 0.25); }
         .shadow-yellow:active:not(:disabled) { box-shadow: 0 2px 0 #D97706, 0 4px 10px rgba(217, 119, 6, 0.2); }
+
+        .shadow-indigo { box-shadow: 0 7px 0 #4F46E5, 0 12px 20px rgba(79, 70, 229, 0.25); }
+        .shadow-indigo:active:not(:disabled) { box-shadow: 0 2px 0 #4F46E5, 0 4px 10px rgba(79, 70, 229, 0.2); }
+
+        .shadow-rose { box-shadow: 0 7px 0 #E11D48, 0 12px 20px rgba(225, 29, 72, 0.25); }
+        .shadow-rose:active:not(:disabled) { box-shadow: 0 2px 0 #E11D48, 0 4px 10px rgba(225, 29, 72, 0.2); }
 
         .shadow-white { box-shadow: 0 6px 0 #CBD5E1, 0 10px 16px rgba(15, 23, 42, 0.1); }
         .shadow-white:active:not(:disabled) { box-shadow: 0 2px 0 #CBD5E1, 0 4px 8px rgba(15, 23, 42, 0.1); }
@@ -102,6 +114,25 @@
             animation: popIn 0.25s ease-out;
         }
 
+        /* Tanda silang untuk pengurangan */
+        .crossed-item {
+            position: relative;
+            opacity: 0.45;
+            transform: scale(0.92);
+        }
+        .crossed-item::after {
+            content: '✖';
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            color: #EF4444;
+            font-weight: 900;
+            text-shadow: 0 2px 4px rgba(255,255,255,0.9);
+        }
+
         /* Animasi konfeti */
         @keyframes confettiFall {
             0% { transform: translateY(-10vh) rotate(0deg) scale(1); opacity: 1; }
@@ -124,10 +155,10 @@
 
     <!-- ================= HEADER ATAS ================= -->
     <header class="w-full max-w-4xl flex items-center justify-between gap-2 mb-3 sm:mb-5 z-10">
-        <!-- Tombol Kembali ke Menu (tersembunyi saat di menu utama) -->
-        <button id="btnHome" onclick="goHome()" class="hidden btn-chunky shadow-white bg-white border-4 border-sky-200 text-sky-600 rounded-full px-4 py-2 sm:px-5 sm:py-2.5 font-bold text-base sm:text-xl flex items-center gap-2">
-            <span>🏠</span>
-            <span class="hidden sm:inline">Menu</span>
+        <!-- Tombol Kembali (dinamis: ke Menu Utama atau ke Sub-Menu) -->
+        <button id="btnBack" onclick="handleBack()" class="hidden btn-chunky shadow-white bg-white border-4 border-sky-200 text-sky-600 rounded-full px-4 py-2 sm:px-5 sm:py-2.5 font-bold text-base sm:text-xl flex items-center gap-2">
+            <span>⬅️</span>
+            <span id="btnBackLabel" class="hidden sm:inline">Menu</span>
         </button>
 
         <!-- Identitas Khusus Ghani saat di Menu Utama -->
@@ -138,13 +169,11 @@
 
         <!-- Kanan: Bintang & Toggle Suara -->
         <div class="flex items-center gap-2 sm:gap-3">
-            <!-- Jumlah Bintang Ghani -->
             <div class="bg-amber-100 border-4 border-white rounded-full px-3.5 py-1.5 sm:px-5 sm:py-2 shadow-sm flex items-center gap-1.5">
                 <span class="text-xl sm:text-2xl">⭐</span>
                 <span id="starCount" class="text-xl sm:text-2xl font-bold text-amber-700">0</span>
             </div>
 
-            <!-- Tombol Toggle Suara ON/OFF -->
             <button id="btnSoundToggle" onclick="toggleSound()" aria-label="Suara On/Off" class="btn-chunky shadow-white bg-white border-4 border-emerald-200 text-emerald-600 rounded-full w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center text-2xl">
                 <span id="soundIcon">🔊</span>
             </button>
@@ -154,15 +183,15 @@
     <!-- ================= KONTEN UTAMA ================= -->
     <main class="w-full max-w-4xl flex-1 flex flex-col items-center justify-center z-10">
 
-        <!-- 1. MENU UTAMA -->
-        <section id="screenMenu" class="w-full flex flex-col items-center text-center gap-4 sm:gap-6 pop-in">
+        <!-- 1. MENU UTAMA (2 KATEGORI) -->
+        <section id="screenMenu" class="w-full flex flex-col items-center text-center gap-5 sm:gap-7 pop-in">
             <div class="float-anim">
                 <div class="text-4xl sm:text-6xl mb-1">👑 ⭐ 🎈</div>
                 <h1 class="text-3xl sm:text-5xl md:text-6xl font-bold text-indigo-600 leading-tight drop-shadow-sm">
-                    Belajar Berhitung<br>
+                    Belajar Seru<br>
                     <span class="text-pink-500">Bersama Ghani!</span>
                 </h1>
-                <p class="text-base sm:text-xl text-slate-600 mt-2 font-medium">Ayo pilih permainan seru untuk Ghani 👇</p>
+                <p class="text-base sm:text-xl text-slate-600 mt-2 font-medium">Pilih kategori belajar untuk Ghani 👇</p>
             </div>
 
             <!-- Tombol Sapa Ghani -->
@@ -171,40 +200,191 @@
                 <span>Sapa Ghani</span>
             </button>
 
-            <!-- 3 Tombol Mode Permainan -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 w-full max-w-3xl mt-1">
-                <!-- Mode 1: Hitung Benda -->
-                <button onclick="startMode('hitung')" class="btn-chunky shadow-pink bg-gradient-to-b from-pink-400 to-pink-500 text-white rounded-[2rem] p-5 sm:p-7 flex flex-row sm:flex-col items-center justify-start sm:justify-center gap-4 sm:gap-3 border-4 border-white text-left sm:text-center">
-                    <div class="text-5xl sm:text-6xl drop-shadow">🍎</div>
+            <!-- 2 Kategori Utama -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 w-full max-w-2xl mt-1">
+                <!-- Kategori 1: Berhitung -->
+                <button onclick="openCategory('berhitung')" class="btn-chunky shadow-blue bg-gradient-to-b from-sky-400 to-blue-500 text-white rounded-[2.2rem] p-6 sm:p-8 flex flex-row sm:flex-col items-center justify-start sm:justify-center gap-4 border-4 border-white text-left sm:text-center">
+                    <div class="text-6xl sm:text-7xl drop-shadow">🔢</div>
                     <div>
-                        <div class="text-2xl sm:text-2xl font-bold">Hitung Benda</div>
-                        <span class="inline-block bg-white/25 px-3 py-0.5 rounded-full text-sm mt-1">Angka 1 - 10</span>
+                        <div class="text-xs sm:text-sm font-bold uppercase tracking-wider bg-white/25 inline-block px-3 py-0.5 rounded-full mb-1">Kategori 1</div>
+                        <div class="text-3xl sm:text-3xl font-bold">Berhitung</div>
+                        <p class="text-sm sm:text-base text-sky-50 mt-1">Penjumlahan, Pengurangan & Angka</p>
                     </div>
                 </button>
 
-                <!-- Mode 2: Kenali Angka -->
-                <button onclick="startMode('kenal')" class="btn-chunky shadow-green bg-gradient-to-b from-emerald-400 to-emerald-500 text-white rounded-[2rem] p-5 sm:p-7 flex flex-row sm:flex-col items-center justify-start sm:justify-center gap-4 sm:gap-3 border-4 border-white text-left sm:text-center">
-                    <div class="text-5xl sm:text-6xl drop-shadow">🔢</div>
+                <!-- Kategori 2: Belajar Huruf -->
+                <button onclick="openCategory('huruf')" class="btn-chunky shadow-pink bg-gradient-to-b from-pink-400 to-rose-500 text-white rounded-[2.2rem] p-6 sm:p-8 flex flex-row sm:flex-col items-center justify-start sm:justify-center gap-4 border-4 border-white text-left sm:text-center">
+                    <div class="text-6xl sm:text-7xl drop-shadow">🔤</div>
                     <div>
-                        <div class="text-2xl sm:text-2xl font-bold">Kenali Angka</div>
-                        <span class="inline-block bg-white/25 px-3 py-0.5 rounded-full text-sm mt-1">Dengar & Pilih</span>
-                    </div>
-                </button>
-
-                <!-- Mode 3: Tambah Seru -->
-                <button onclick="startMode('tambah')" class="btn-chunky shadow-purple bg-gradient-to-b from-violet-400 to-violet-500 text-white rounded-[2rem] p-5 sm:p-7 flex flex-row sm:flex-col items-center justify-start sm:justify-center gap-4 sm:gap-3 border-4 border-white text-left sm:text-center">
-                    <div class="text-5xl sm:text-6xl drop-shadow">➕</div>
-                    <div>
-                        <div class="text-2xl sm:text-2xl font-bold">Tambah Seru</div>
-                        <span class="inline-block bg-white/25 px-3 py-0.5 rounded-full text-sm mt-1">Hasil Maks. 10</span>
+                        <div class="text-xs sm:text-sm font-bold uppercase tracking-wider bg-white/25 inline-block px-3 py-0.5 rounded-full mb-1">Kategori 2</div>
+                        <div class="text-3xl sm:text-3xl font-bold">Belajar Huruf</div>
+                        <p class="text-sm sm:text-base text-pink-50 mt-1">Kenali Huruf A - Z & Tebak Huruf</p>
                     </div>
                 </button>
             </div>
         </section>
 
-        <!-- 2. AREA PERMAINAN (Hitung Benda, Kenali Angka, Tambah Seru) -->
-        <section id="screenGame" class="hidden w-full flex flex-col items-center gap-4 sm:gap-6">
+        <!-- 2. SUB-MENU KATEGORI: BERHITUNG -->
+        <section id="screenBerhitung" class="hidden w-full flex flex-col items-center text-center gap-5 pop-in">
+            <div>
+                <span class="inline-block bg-sky-100 text-sky-700 font-bold px-4 py-1 rounded-full text-sm sm:text-base mb-2">Kategori 1</span>
+                <h2 class="text-3xl sm:text-5xl font-bold text-indigo-600">🔢 Ayo Berhitung!</h2>
+                <p class="text-base sm:text-xl text-slate-600 mt-1">Pilih permainan angka favorit Ghani</p>
+            </div>
 
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 w-full max-w-2xl">
+                <!-- Hitung Benda -->
+                <button onclick="startMode('hitung')" class="btn-chunky shadow-pink bg-gradient-to-b from-pink-400 to-pink-500 text-white rounded-[2rem] p-5 sm:p-6 flex flex-row items-center gap-4 border-4 border-white text-left">
+                    <div class="text-5xl drop-shadow shrink-0">🍎</div>
+                    <div>
+                        <div class="text-2xl font-bold">Hitung Benda</div>
+                        <span class="inline-block bg-white/25 px-3 py-0.5 rounded-full text-sm mt-1">Angka 1 - 10</span>
+                    </div>
+                </button>
+
+                <!-- Kenali Angka -->
+                <button onclick="startMode('kenal')" class="btn-chunky shadow-green bg-gradient-to-b from-emerald-400 to-emerald-500 text-white rounded-[2rem] p-5 sm:p-6 flex flex-row items-center gap-4 border-4 border-white text-left">
+                    <div class="text-5xl drop-shadow shrink-0">🎯</div>
+                    <div>
+                        <div class="text-2xl font-bold">Kenali Angka</div>
+                        <span class="inline-block bg-white/25 px-3 py-0.5 rounded-full text-sm mt-1">Dengar & Pilih</span>
+                    </div>
+                </button>
+
+                <!-- Penjumlahan -->
+                <button onclick="startMode('tambah')" class="btn-chunky shadow-purple bg-gradient-to-b from-violet-400 to-violet-500 text-white rounded-[2rem] p-5 sm:p-6 flex flex-row items-center gap-4 border-4 border-white text-left">
+                    <div class="text-5xl drop-shadow shrink-0">➕</div>
+                    <div>
+                        <div class="text-2xl font-bold">Penjumlahan</div>
+                        <span class="inline-block bg-white/25 px-3 py-0.5 rounded-full text-sm mt-1">Hasil Maks. 10</span>
+                    </div>
+                </button>
+
+                <!-- Pengurangan -->
+                <button onclick="startMode('kurang')" class="btn-chunky shadow-orange bg-gradient-to-b from-orange-400 to-orange-500 text-white rounded-[2rem] p-5 sm:p-6 flex flex-row items-center gap-4 border-4 border-white text-left">
+                    <div class="text-5xl drop-shadow shrink-0">➖</div>
+                    <div>
+                        <div class="text-2xl font-bold">Pengurangan</div>
+                        <span class="inline-block bg-white/25 px-3 py-0.5 rounded-full text-sm mt-1">Kurang Mudah</span>
+                    </div>
+                </button>
+
+                <!-- Tambah dengan Jari -->
+                <button onclick="startMode('jari')" class="btn-chunky shadow-yellow bg-gradient-to-b from-amber-400 to-amber-500 text-white rounded-[2rem] p-5 sm:p-6 flex flex-row items-center gap-4 border-4 border-white text-left">
+                    <div class="text-5xl drop-shadow shrink-0">🖐️</div>
+                    <div>
+                        <div class="text-2xl font-bold">Hitung Jari</div>
+                        <span class="inline-block bg-white/25 px-3 py-0.5 rounded-full text-sm mt-1">Tambah Pakai Jari</span>
+                    </div>
+                </button>
+
+                <!-- Pasangkan Gambar & Angka -->
+                <button onclick="startMode('cocok')" class="btn-chunky shadow-teal bg-gradient-to-b from-teal-400 to-teal-500 text-white rounded-[2rem] p-5 sm:p-6 flex flex-row items-center gap-4 border-4 border-white text-left">
+                    <div class="text-5xl drop-shadow shrink-0">🧸</div>
+                    <div>
+                        <div class="text-2xl font-bold">Cocokkan Gambar</div>
+                        <span class="inline-block bg-white/25 px-3 py-0.5 rounded-full text-sm mt-1">Sentuh & Pasangkan</span>
+                    </div>
+                </button>
+
+                <!-- Bandingkan Gambar (Lebih Banyak) -->
+                <button onclick="startMode('banding')" class="btn-chunky shadow-indigo bg-gradient-to-b from-indigo-400 to-indigo-500 text-white rounded-[2rem] p-5 sm:p-6 flex flex-row items-center gap-4 border-4 border-white text-left sm:col-span-2 sm:justify-center">
+                    <div class="text-5xl drop-shadow shrink-0">⚖️</div>
+                    <div>
+                        <div class="text-2xl font-bold">Lebih Banyak</div>
+                        <span class="inline-block bg-white/25 px-3 py-0.5 rounded-full text-sm mt-1">Bandingkan 2 Kotak Gambar</span>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. SUB-MENU KATEGORI: BELAJAR HURUF -->
+        <section id="screenHuruf" class="hidden w-full flex flex-col items-center text-center gap-5 pop-in">
+            <div>
+                <span class="inline-block bg-pink-100 text-pink-700 font-bold px-4 py-1 rounded-full text-sm sm:text-base mb-2">Kategori 2</span>
+                <h2 class="text-3xl sm:text-5xl font-bold text-pink-600">🔤 Belajar Huruf!</h2>
+                <p class="text-base sm:text-xl text-slate-600 mt-1">Ayo mengenal huruf A sampai Z</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 w-full max-w-2xl">
+                <!-- Papan Huruf A-Z -->
+                <button onclick="openLetterBoard()" class="btn-chunky shadow-teal bg-gradient-to-b from-teal-400 to-teal-500 text-white rounded-[2rem] p-6 sm:p-7 flex flex-row sm:flex-col items-center gap-4 sm:gap-2 border-4 border-white text-left sm:text-center">
+                    <div class="text-5xl sm:text-6xl drop-shadow">📚</div>
+                    <div>
+                        <div class="text-2xl font-bold">Papan Huruf A - Z</div>
+                        <span class="inline-block bg-white/25 px-3 py-0.5 rounded-full text-sm mt-1">Sentuh & Dengar</span>
+                    </div>
+                </button>
+
+                <!-- Tebak Huruf -->
+                <button onclick="startMode('huruf_tebak')" class="btn-chunky shadow-pink bg-gradient-to-b from-pink-400 to-pink-500 text-white rounded-[2rem] p-6 sm:p-7 flex flex-row sm:flex-col items-center gap-4 sm:gap-2 border-4 border-white text-left sm:text-center">
+                    <div class="text-5xl sm:text-6xl drop-shadow">🎧</div>
+                    <div>
+                        <div class="text-2xl font-bold">Tebak Huruf</div>
+                        <span class="inline-block bg-white/25 px-3 py-0.5 rounded-full text-sm mt-1">Dengar & Pilih</span>
+                    </div>
+                </button>
+
+                <!-- Berburu Huruf -->
+                <button onclick="startMode('huruf_buru')" class="btn-chunky shadow-purple bg-gradient-to-b from-violet-400 to-violet-500 text-white rounded-[2rem] p-6 sm:p-7 flex flex-row sm:flex-col items-center gap-4 sm:gap-2 border-4 border-white text-left sm:text-center">
+                    <div class="text-5xl sm:text-6xl drop-shadow">🔍</div>
+                    <div>
+                        <div class="text-2xl font-bold">Berburu Huruf</div>
+                        <span class="inline-block bg-white/25 px-3 py-0.5 rounded-full text-sm mt-1">Cari Huruf A - Z</span>
+                    </div>
+                </button>
+
+                <!-- Cocokkan Huruf dengan Gambar -->
+                <button onclick="startMode('huruf_cocok')" class="btn-chunky shadow-orange bg-gradient-to-b from-orange-400 to-orange-500 text-white rounded-[2rem] p-6 sm:p-7 flex flex-row sm:flex-col items-center gap-4 sm:gap-2 border-4 border-white text-left sm:text-center">
+                    <div class="text-5xl sm:text-6xl drop-shadow">🧩</div>
+                    <div>
+                        <div class="text-2xl font-bold">Cocokkan Huruf</div>
+                        <span class="inline-block bg-white/25 px-3 py-0.5 rounded-full text-sm mt-1">A = Apel, B = Bola</span>
+                    </div>
+                </button>
+
+                <!-- Susun Suku Kata -->
+                <button onclick="startMode('suku_kata')" class="btn-chunky shadow-indigo bg-gradient-to-b from-indigo-400 to-indigo-500 text-white rounded-[2rem] p-6 sm:p-7 flex flex-row sm:flex-col items-center gap-4 sm:gap-2 border-4 border-white text-left sm:text-center">
+                    <div class="text-5xl sm:text-6xl drop-shadow">🗣️</div>
+                    <div>
+                        <div class="text-2xl font-bold">Susun Suku Kata</div>
+                        <span class="inline-block bg-white/25 px-3 py-0.5 rounded-full text-sm mt-1">BA – BI – BU – BE – BO</span>
+                    </div>
+                </button>
+
+                <!-- Susun Kata -->
+                <button onclick="startMode('susun_kata')" class="btn-chunky shadow-rose bg-gradient-to-b from-rose-400 to-rose-500 text-white rounded-[2rem] p-6 sm:p-7 flex flex-row sm:flex-col items-center gap-4 sm:gap-2 border-4 border-white text-left sm:text-center">
+                    <div class="text-5xl sm:text-6xl drop-shadow">🧩</div>
+                    <div>
+                        <div class="text-2xl font-bold">Susun Kata</div>
+                        <span class="inline-block bg-white/25 px-3 py-0.5 rounded-full text-sm mt-1">B – U – K – U = BUKU</span>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- 4. PAPAN HURUF A-Z INTERAKTIF -->
+        <section id="screenLetterBoard" class="hidden w-full flex flex-col items-center gap-4 pop-in">
+            <div class="w-full max-w-3xl bg-white/90 border-4 border-teal-200 rounded-[2rem] px-5 py-4 flex items-center justify-between gap-4 shadow-md">
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <div id="letterPreviewEmoji" class="text-5xl sm:text-6xl">🍎</div>
+                    <div class="text-left">
+                        <div id="letterPreviewChar" class="text-3xl sm:text-5xl font-bold text-teal-600 leading-none">A a</div>
+                        <div id="letterPreviewWord" class="text-lg sm:text-2xl font-semibold text-slate-600 mt-1">Apel</div>
+                    </div>
+                </div>
+                <button onclick="speakCurrentLetter()" class="btn-chunky shadow-teal bg-teal-400 text-white rounded-full w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center text-2xl sm:text-3xl border-4 border-white">
+                    🔊
+                </button>
+            </div>
+
+            <div id="alphabetGrid" class="w-full max-w-3xl grid grid-cols-5 sm:grid-cols-7 md:grid-cols-9 gap-2.5 sm:gap-3">
+                <!-- Diisi oleh JavaScript -->
+            </div>
+        </section>
+
+        <!-- 5. AREA PERMAINAN KUIS (Berhitung & Tebak Huruf) -->
+        <section id="screenGame" class="hidden w-full flex flex-col items-center gap-4 sm:gap-6">
             <!-- Kartu Soal + Tombol Ulangi Suara -->
             <button onclick="repeatQuestion()" class="btn-chunky shadow-white w-full max-w-2xl bg-white/95 border-4 border-sky-200 rounded-[2rem] px-5 py-4 sm:px-7 sm:py-5 flex items-center justify-between gap-3 text-left">
                 <div class="flex-1">
@@ -220,12 +400,12 @@
                 </div>
             </button>
 
-            <!-- Area Visual Soal (Benda / Angka Besar / Penjumlahan) -->
+            <!-- Area Visual Soal -->
             <div id="visualStage" class="w-full max-w-2xl min-h-[160px] sm:min-h-[210px] bg-white/80 backdrop-blur border-4 border-white rounded-[2rem] p-4 sm:p-6 shadow-md flex flex-wrap items-center justify-center gap-3 sm:gap-4">
                 <!-- Diisi secara dinamis oleh JavaScript -->
             </div>
 
-            <!-- 3 Pilihan Jawaban Besar (Selalu Unik & Tanpa Duplikat) -->
+            <!-- 3 Pilihan Jawaban Besar -->
             <div id="optionsContainer" class="grid grid-cols-3 gap-3 sm:gap-5 w-full max-w-xl mt-1">
                 <!-- Diisi secara dinamis oleh JavaScript -->
             </div>
@@ -235,7 +415,7 @@
 
     <!-- ================= FOOTER RINGKAS ================= -->
     <footer class="w-full text-center text-xs sm:text-sm text-slate-500 font-medium mt-4 z-10">
-        Dibuat khusus untuk Ghani belajar berhitung dengan gembira 💖
+        Dibuat khusus untuk Ghani belajar dengan gembira 💖
     </footer>
 
     <!-- ================= MODAL PUJIAN / PERAYAAN ================= -->
@@ -257,6 +437,8 @@
             "enam", "tujuh", "delapan", "sembilan", "sepuluh"
         ];
 
+        const fingerEmojis = ["", "☝️", "✌️", "🤟", "🖖", "🖐️"];
+
         const themes = [
             { emoji: "🍎", name: "apel" },
             { emoji: "🚗", name: "mobil" },
@@ -272,6 +454,94 @@
             { emoji: "🎈", name: "balon" }
         ];
 
+        const themedCategories = [
+            {
+                label: "Hewan",
+                items: [
+                    { emoji: "🐱", name: "kucing" },
+                    { emoji: "🐰", name: "kelinci" },
+                    { emoji: "🦆", name: "bebek" },
+                    { emoji: "🦋", name: "kupu-kupu" },
+                    { emoji: "🐟", name: "ikan" }
+                ]
+            },
+            {
+                label: "Buah",
+                items: [
+                    { emoji: "🍎", name: "apel" },
+                    { emoji: "🍓", name: "stroberi" },
+                    { emoji: "🍌", name: "pisang" },
+                    { emoji: "🍊", name: "jeruk" },
+                    { emoji: "🍍", name: "nanas" }
+                ]
+            },
+            {
+                label: "Kendaraan",
+                items: [
+                    { emoji: "🚗", name: "mobil" },
+                    { emoji: "✈️", name: "pesawat" },
+                    { emoji: "🚌", name: "bus" },
+                    { emoji: "🚂", name: "kereta" },
+                    { emoji: "🚲", name: "sepeda" }
+                ]
+            },
+            {
+                label: "Mainan",
+                items: [
+                    { emoji: "🧸", name: "boneka" },
+                    { emoji: "⚽", name: "bola" },
+                    { emoji: "🎈", name: "balon" },
+                    { emoji: "🪀", name: "yoyo" },
+                    { emoji: "🎲", name: "dadu" }
+                ]
+            }
+        ];
+
+        const alphabetData = [
+            { letter: "A", word: "Apel", emoji: "🍎" },
+            { letter: "B", word: "Bola", emoji: "⚽" },
+            { letter: "C", word: "Cicak", emoji: "🦎" },
+            { letter: "D", word: "Donat", emoji: "🍩" },
+            { letter: "E", word: "Elang", emoji: "🦅" },
+            { letter: "F", word: "Foto", emoji: "📷" },
+            { letter: "G", word: "Gajah", emoji: "🐘" },
+            { letter: "H", word: "Hujan", emoji: "🌧️" },
+            { letter: "I", word: "Ikan", emoji: "🐟" },
+            { letter: "J", word: "Jeruk", emoji: "🍊" },
+            { letter: "K", word: "Kucing", emoji: "🐱" },
+            { letter: "L", word: "Lampu", emoji: "💡" },
+            { letter: "M", word: "Mobil", emoji: "🚗" },
+            { letter: "N", word: "Nanas", emoji: "🍍" },
+            { letter: "O", word: "Ombak", emoji: "🌊" },
+            { letter: "P", word: "Pisang", emoji: "🍌" },
+            { letter: "Q", word: "Quran", emoji: "📖" },
+            { letter: "R", word: "Rumah", emoji: "🏠" },
+            { letter: "S", word: "Sapi", emoji: "🐮" },
+            { letter: "T", word: "Topi", emoji: "🧢" },
+            { letter: "U", word: "Ular", emoji: "🐍" },
+            { letter: "V", word: "Vas", emoji: "🏺" },
+            { letter: "W", word: "Wortel", emoji: "🥕" },
+            { letter: "X", word: "Xilofon", emoji: "🎶" },
+            { letter: "Y", word: "Yoyo", emoji: "🪀" },
+            { letter: "Z", word: "Zebra", emoji: "🦓" }
+        ];
+
+        const syllableConsonants = ["B", "C", "D", "G", "K", "L", "M", "N", "P", "R", "S", "T"];
+        const syllableVowels = ["A", "I", "U", "E", "O"];
+
+        const simpleWords = [
+            { word: "BUKU", emoji: "📖" },
+            { word: "BOLA", emoji: "⚽" },
+            { word: "APEL", emoji: "🍎" },
+            { word: "SAPI", emoji: "🐮" },
+            { word: "IKAN", emoji: "🐟" },
+            { word: "TOPI", emoji: "🧢" },
+            { word: "MATA", emoji: "👀" },
+            { word: "KAKI", emoji: "🦶" },
+            { word: "GIGI", emoji: "🦷" },
+            { word: "ROTI", emoji: "🍞" }
+        ];
+
         const praises = [
             "Hebat sekali Ghani!",
             "Pintar, Ghani!",
@@ -281,34 +551,39 @@
 
         const tryAgainPhrases = [
             "Ayo coba lagi ya, Ghani!",
-            "Hampir benar Ghani, yuk hitung pelan-pelan!",
+            "Hampir benar Ghani, yuk coba pelan-pelan!",
             "Belum tepat Ghani, coba tombol yang lain ya!"
         ];
 
         const state = {
-            mode: 'menu',         // 'menu' | 'hitung' | 'kenal' | 'tambah'
+            screen: 'menu',       // 'menu' | 'berhitung' | 'huruf' | 'letterBoard' | 'game'
+            category: null,       // 'berhitung' | 'huruf'
+            mode: null,           // 'hitung' | 'kenal' | 'tambah' | 'kurang' | 'jari' | 'cocok' | 'banding' | 'huruf_tebak' | 'huruf_buru' | 'huruf_cocok' | 'suku_kata' | 'susun_kata'
             stars: 0,
             soundOn: true,
-            currentTarget: 0,
+            currentTarget: null,
             currentTheme: null,
+            currentLetterItem: alphabetData[0],
             currentQuestionSpeech: "",
             countedNumber: 0,
-            isLocked: false,      // Anti double-click / spam klik
+            isLocked: false,
             nextQuestionTimer: null
         };
 
         /* =========================================================
-           2. WEB SPEECH API (SUARA BAHASA INDONESIA YANG STABIL)
+           2. SUARA NATURAL (GEMINI TTS + FALLBACK WEB SPEECH API)
            ========================================================= */
         let cachedVoice = null;
         let speechSupported = ('speechSynthesis' in window);
+        let currentAudio = null;
+        let currentSpeechToken = 0;
+        const ttsCache = new Map(); // Simpan URL audio agar pemutaran ulang instan
 
         function loadVoices() {
             if (!speechSupported) return;
             try {
                 const voices = window.speechSynthesis.getVoices();
                 if (!voices || voices.length === 0) return;
-                // Prioritaskan suara Bahasa Indonesia
                 cachedVoice =
                     voices.find(v => v.lang && v.lang.toLowerCase() === 'id-id') ||
                     voices.find(v => v.lang && v.lang.toLowerCase().startsWith('id')) ||
@@ -321,45 +596,179 @@
 
         if (speechSupported) {
             loadVoices();
-            // Penting untuk Chrome/Android/Safari yang memuat voices secara asynchronous
             window.speechSynthesis.onvoiceschanged = loadVoices;
         }
 
         function stopSpeech() {
-            if (!speechSupported) return;
-            try {
-                window.speechSynthesis.cancel();
-            } catch (e) {
-                // Abaikan error jika cancel dipanggil saat belum siap
+            currentSpeechToken++;
+            if (currentAudio) {
+                try {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                } catch (e) {}
+                currentAudio = null;
             }
+            if (!speechSupported) return;
+            try { window.speechSynthesis.cancel(); } catch (e) {}
         }
 
-        function speak(text) {
+        function base64ToArrayBuffer(base64) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        function pcmToWav(pcm16, sampleRate = 24000) {
+            const numChannels = 1;
+            const bitsPerSample = 16;
+            const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+            const blockAlign = numChannels * (bitsPerSample / 8);
+            const dataSize = pcm16.length * 2;
+            const buffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(buffer);
+
+            const writeString = (offset, str) => {
+                for (let i = 0; i < str.length; i++) {
+                    view.setUint8(offset + i, str.charCodeAt(i));
+                }
+            };
+
+            writeString(0, 'RIFF');
+            view.setUint32(4, 36 + dataSize, true);
+            writeString(8, 'WAVE');
+            writeString(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true); // PCM
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, byteRate, true);
+            view.setUint16(32, blockAlign, true);
+            view.setUint16(34, bitsPerSample, true);
+            writeString(36, 'data');
+            view.setUint32(40, dataSize, true);
+
+            let offset = 44;
+            for (let i = 0; i < pcm16.length; i++, offset += 2) {
+                view.setInt16(offset, pcm16[i], true);
+            }
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+        function speakFallback(text) {
             if (!state.soundOn || !speechSupported || !text) return;
             try {
-                // Selalu batalkan suara sebelumnya agar tidak menumpuk atau macet
                 window.speechSynthesis.cancel();
-
                 const utterance = new SpeechSynthesisUtterance(text);
                 utterance.lang = 'id-ID';
-                utterance.rate = 0.92;  // Sedikit pelan agar jelas untuk anak 4 tahun
-                utterance.pitch = 1.15; // Nada ramah & ceria
+                utterance.rate = 0.92;
+                utterance.pitch = 1.15;
                 utterance.volume = 1;
-
-                if (cachedVoice) {
-                    utterance.voice = cachedVoice;
-                }
-
+                if (cachedVoice) utterance.voice = cachedVoice;
                 utterance.onerror = function (err) {
-                    // Cegah freeze / error di console saat dibatalkan berulang kali
                     if (err && err.error !== 'interrupted' && err.error !== 'canceled') {
                         console.warn("Speech error:", err.error);
                     }
                 };
-
                 window.speechSynthesis.speak(utterance);
             } catch (e) {
                 console.warn("SpeechSynthesis tidak tersedia:", e);
+            }
+        }
+
+        function isShortPhrase(text) {
+            const clean = String(text || '').trim();
+            // Angka/huruf tunggal atau suku kata pendek langsung pakai Web Speech API agar 0ms & tidak kena rate limit
+            return clean.length <= 12 && !clean.includes(',') && !clean.includes('!');
+        }
+
+        async function fetchGeminiTtsUrl(text, retries = 1, delayMs = 600) {
+            // Isi dengan API Key Gemini milikmu jika file dibuka di luar Preview
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{
+                    parts: [{ text: `Bacakan dengan ceria, hangat, lembut, dan jelas dalam bahasa Indonesia untuk anak usia 4 tahun: ${text}` }]
+                }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: "Leda" }
+                        }
+                    }
+                },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+
+            for (let attempt = 0; attempt <= retries; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const result = await response.json();
+                    const part = result?.candidates?.[0]?.content?.parts?.[0];
+                    const audioData = part?.inlineData?.data;
+                    const mimeType = part?.inlineData?.mimeType;
+
+                    if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                        const rateMatch = mimeType.match(/rate=(\d+)/);
+                        const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+                        const pcmData = base64ToArrayBuffer(audioData);
+                        const pcm16 = new Int16Array(pcmData);
+                        const wavBlob = pcmToWav(pcm16, sampleRate);
+                        return URL.createObjectURL(wavBlob);
+                    }
+                    throw new Error("Audio data kosong");
+                } catch (err) {
+                    if (attempt < retries) {
+                        await new Promise(res => setTimeout(res, delayMs * Math.pow(2, attempt)));
+                    } else {
+                        return null;
+                    }
+                }
+            }
+            return null;
+        }
+
+        async function speak(text) {
+            if (!state.soundOn || !text) return;
+            const cleanText = String(text).trim();
+            if (!cleanText) return;
+
+            stopSpeech();
+            const token = currentSpeechToken;
+
+            // 1. Cek cache agar suara yang pernah diputar langsung berbunyi instan
+            if (ttsCache.has(cleanText)) {
+                const audio = new Audio(ttsCache.get(cleanText));
+                currentAudio = audio;
+                audio.play().catch(() => {
+                    if (token === currentSpeechToken) speakFallback(cleanText);
+                });
+                return;
+            }
+
+            // 2. Coba gunakan suara natural Gemini TTS terlebih dahulu (termasuk untuk kata pendek)
+            const audioUrl = await fetchGeminiTtsUrl(cleanText);
+            if (token !== currentSpeechToken || !state.soundOn) return;
+
+            if (audioUrl) {
+                ttsCache.set(cleanText, audioUrl);
+                const audio = new Audio(audioUrl);
+                currentAudio = audio;
+                audio.play().catch(() => {
+                    if (token === currentSpeechToken) speakFallback(cleanText);
+                });
+            } else {
+                // 3. Fallback ke suara bawaan browser jika tidak ada API Key / offline
+                speakFallback(cleanText);
             }
         }
 
@@ -373,16 +782,10 @@
             try {
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
                 if (!AudioContextClass) return null;
-                if (!audioCtx) {
-                    audioCtx = new AudioContextClass();
-                }
-                if (audioCtx.state === 'suspended') {
-                    audioCtx.resume().catch(() => {});
-                }
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
                 return audioCtx;
-            } catch (e) {
-                return null;
-            }
+            } catch (e) { return null; }
         }
 
         function playTone(freq, duration, type = 'sine', delay = 0, volume = 0.12) {
@@ -401,34 +804,33 @@
                 gain.connect(ctx.destination);
                 osc.start(now);
                 osc.stop(now + duration + 0.02);
-            } catch (e) {
-                // Jangan sampai error audio menghentikan game
-            }
+            } catch (e) {}
         }
 
-        function sfxClick() {
-            playTone(520, 0.08, 'sine', 0, 0.09);
-        }
-
-        function sfxCount(num) {
-            playTone(360 + (num * 38), 0.12, 'triangle', 0, 0.1);
-        }
-
+        function sfxClick() { playTone(520, 0.08, 'sine', 0, 0.09); }
+        function sfxCount(num) { playTone(360 + (num * 38), 0.12, 'triangle', 0, 0.1); }
         function sfxCorrect() {
-            playTone(523.25, 0.14, 'triangle', 0, 0.14);    // C5
-            playTone(659.25, 0.14, 'triangle', 0.1, 0.14);  // E5
-            playTone(783.99, 0.18, 'triangle', 0.2, 0.14);  // G5
-            playTone(1046.50, 0.28, 'sine', 0.3, 0.15);     // C6
+            playTone(523.25, 0.14, 'triangle', 0, 0.14);
+            playTone(659.25, 0.14, 'triangle', 0.1, 0.14);
+            playTone(783.99, 0.18, 'triangle', 0.2, 0.14);
+            playTone(1046.50, 0.28, 'sine', 0.3, 0.15);
         }
-
         function sfxWrong() {
             playTone(280, 0.16, 'sine', 0, 0.1);
             playTone(220, 0.22, 'sine', 0.12, 0.1);
         }
 
         /* =========================================================
-           4. KONTROL SUARA & NAVIGASI
+           4. KONTROL SUARA & NAVIGASI ANTAR LAYAR
            ========================================================= */
+        function hideAllScreens() {
+            document.getElementById('screenMenu').classList.add('hidden');
+            document.getElementById('screenBerhitung').classList.add('hidden');
+            document.getElementById('screenHuruf').classList.add('hidden');
+            document.getElementById('screenLetterBoard').classList.add('hidden');
+            document.getElementById('screenGame').classList.add('hidden');
+        }
+
         function toggleSound() {
             state.soundOn = !state.soundOn;
             document.getElementById('soundIcon').textContent = state.soundOn ? '🔊' : '🔇';
@@ -444,23 +846,57 @@
         function greetGhani() {
             ensureAudioCtx();
             sfxClick();
-            speak("Halo Ghani! Selamat datang di game belajar berhitung. Ayo kita bermain bersama!");
+            speak("Halo Ghani! Selamat datang di game belajar berhitung dan belajar huruf. Ayo pilih kategorinya!");
         }
 
-        function goHome() {
+        function handleBack() {
             ensureAudioCtx();
             sfxClick();
             clearTimeout(state.nextQuestionTimer);
             hideFeedback();
-            state.mode = 'menu';
             state.isLocked = false;
 
-            document.getElementById('screenGame').classList.add('hidden');
-            document.getElementById('screenMenu').classList.remove('hidden');
-            document.getElementById('btnHome').classList.add('hidden');
-            document.getElementById('headerBrand').classList.remove('hidden');
+            if (state.screen === 'game' || state.screen === 'letterBoard') {
+                // Kembali ke sub-menu kategori yang sedang aktif
+                openCategory(state.category || 'berhitung', false);
+            } else {
+                // Kembali ke menu utama
+                goHome();
+            }
+        }
 
-            speak("Halo Ghani, mau main yang mana lagi?");
+        function goHome() {
+            clearTimeout(state.nextQuestionTimer);
+            hideFeedback();
+            hideAllScreens();
+            state.screen = 'menu';
+            state.category = null;
+            state.mode = null;
+
+            document.getElementById('screenMenu').classList.remove('hidden');
+            document.getElementById('btnBack').classList.add('hidden');
+            document.getElementById('headerBrand').classList.remove('hidden');
+            speak("Halo Ghani, mau belajar berhitung atau belajar huruf?");
+        }
+
+        function openCategory(category, announce = true) {
+            ensureAudioCtx();
+            sfxClick();
+            hideAllScreens();
+            state.category = category;
+            state.screen = category;
+
+            document.getElementById('btnBack').classList.remove('hidden');
+            document.getElementById('btnBackLabel').textContent = 'Menu';
+            document.getElementById('headerBrand').classList.add('hidden');
+
+            if (category === 'berhitung') {
+                document.getElementById('screenBerhitung').classList.remove('hidden');
+                if (announce) speak("Kategori Berhitung. Ayo pilih hitung benda, kenali angka, penjumlahan, pengurangan, hitung jari, cocokkan gambar, atau lebih banyak!");
+            } else {
+                document.getElementById('screenHuruf').classList.remove('hidden');
+                if (announce) speak("Kategori Belajar Huruf. Mau buka papan huruf A sampai Z, tebak huruf, berburu huruf, cocokkan huruf, susun suku kata, atau susun kata?");
+            }
         }
 
         function startMode(mode) {
@@ -468,12 +904,15 @@
             sfxClick();
             clearTimeout(state.nextQuestionTimer);
             hideFeedback();
+            hideAllScreens();
+
             state.mode = mode;
+            state.screen = 'game';
             state.isLocked = false;
 
-            document.getElementById('screenMenu').classList.add('hidden');
             document.getElementById('screenGame').classList.remove('hidden');
-            document.getElementById('btnHome').classList.remove('hidden');
+            document.getElementById('btnBack').classList.remove('hidden');
+            document.getElementById('btnBackLabel').textContent = 'Kembali';
             document.getElementById('headerBrand').classList.add('hidden');
 
             nextQuestion();
@@ -482,29 +921,71 @@
         function repeatQuestion() {
             ensureAudioCtx();
             sfxClick();
-            if (state.currentQuestionSpeech) {
-                speak(state.currentQuestionSpeech);
-            }
+            if (state.currentQuestionSpeech) speak(state.currentQuestionSpeech);
         }
 
         /* =========================================================
-           5. GENERATOR 3 PILIHAN JAWABAN UNIK (TANPA DUPLIKAT)
+           5. PAPAN HURUF A-Z INTERAKTIF
            ========================================================= */
-        function generateUniqueOptions(correct, min = 1, max = 10) {
-            const options = new Set([correct]);
-            let safety = 0;
-            while (options.size < 3 && safety < 100) {
-                safety++;
-                // Beri angka pengecoh yang tidak terlalu jauh agar ramah anak 4 tahun
-                const delta = Math.floor(Math.random() * 5) - 2; // -2 .. +2
-                let candidate = correct + delta;
-                if (candidate < min || candidate > max || options.has(candidate)) {
-                    candidate = Math.floor(Math.random() * (max - min + 1)) + min;
-                }
-                options.add(candidate);
+        let boardBuilt = false;
+
+        function openLetterBoard() {
+            ensureAudioCtx();
+            sfxClick();
+            hideAllScreens();
+            state.screen = 'letterBoard';
+
+            document.getElementById('screenLetterBoard').classList.remove('hidden');
+            document.getElementById('btnBack').classList.remove('hidden');
+            document.getElementById('btnBackLabel').textContent = 'Kembali';
+            document.getElementById('headerBrand').classList.add('hidden');
+
+            if (!boardBuilt) {
+                const grid = document.getElementById('alphabetGrid');
+                const btnColors = [
+                    'bg-pink-400 shadow-pink',
+                    'bg-sky-400 shadow-blue',
+                    'bg-emerald-400 shadow-green',
+                    'bg-violet-400 shadow-purple',
+                    'bg-orange-400 shadow-orange',
+                    'bg-teal-400 shadow-teal'
+                ];
+
+                alphabetData.forEach((item, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `btn-chunky ${btnColors[idx % btnColors.length]} text-white rounded-2xl py-3 sm:py-4 text-2xl sm:text-3xl font-bold border-4 border-white`;
+                    btn.textContent = item.letter;
+                    btn.onclick = () => selectBoardLetter(item);
+                    grid.appendChild(btn);
+                });
+                boardBuilt = true;
             }
-            // Acak urutan array (Fisher-Yates shuffle)
-            const arr = Array.from(options);
+
+            selectBoardLetter(alphabetData[0]);
+        }
+
+        function selectBoardLetter(item) {
+            ensureAudioCtx();
+            sfxClick();
+            state.currentLetterItem = item;
+            document.getElementById('letterPreviewEmoji').textContent = item.emoji;
+            document.getElementById('letterPreviewChar').textContent = `${item.letter} ${item.letter.toLowerCase()}`;
+            document.getElementById('letterPreviewWord').textContent = item.word;
+            speak(`Huruf ${item.letter}, untuk ${item.word}`);
+        }
+
+        function speakCurrentLetter() {
+            ensureAudioCtx();
+            sfxClick();
+            const item = state.currentLetterItem;
+            if (item) speak(`Huruf ${item.letter}, untuk ${item.word}`);
+        }
+
+        /* =========================================================
+           6. GENERATOR 3 PILIHAN JAWABAN UNIK (ANGKA & HURUF)
+           ========================================================= */
+        function shuffleArray(arr) {
             for (let i = arr.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [arr[i], arr[j]] = [arr[j], arr[i]];
@@ -512,33 +993,59 @@
             return arr;
         }
 
-        function renderOptions(correct) {
+        function generateUniqueNumberOptions(correct, min = 1, max = 10) {
+            const options = new Set([correct]);
+            let safety = 0;
+            while (options.size < 3 && safety < 100) {
+                safety++;
+                const delta = Math.floor(Math.random() * 5) - 2;
+                let candidate = correct + delta;
+                if (candidate < min || candidate > max || options.has(candidate)) {
+                    candidate = Math.floor(Math.random() * (max - min + 1)) + min;
+                }
+                options.add(candidate);
+            }
+            return shuffleArray(Array.from(options));
+        }
+
+        function generateUniqueLetterOptions(correctLetter) {
+            const options = new Set([correctLetter]);
+            let safety = 0;
+            while (options.size < 3 && safety < 100) {
+                safety++;
+                const randItem = alphabetData[Math.floor(Math.random() * alphabetData.length)];
+                options.add(randItem.letter);
+            }
+            return shuffleArray(Array.from(options));
+        }
+
+        function renderOptions(optionsArray) {
             const container = document.getElementById('optionsContainer');
             container.innerHTML = '';
-            const opts = generateUniqueOptions(correct, 1, 10);
             const styles = [
                 'bg-pink-400 shadow-pink',
                 'bg-sky-400 shadow-blue',
                 'bg-emerald-400 shadow-green'
             ];
 
-            opts.forEach((num, idx) => {
+            optionsArray.forEach((val, idx) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = `btn-chunky ${styles[idx % styles.length]} text-white rounded-[1.8rem] py-5 sm:py-7 text-4xl sm:text-5xl font-bold border-4 border-white`;
-                btn.textContent = num;
-                btn.onclick = () => checkAnswer(num, btn);
+                btn.textContent = val;
+                btn.onclick = () => checkAnswer(val, btn);
                 container.appendChild(btn);
             });
         }
 
         function setOptionsDisabled(disabled) {
-            const buttons = document.querySelectorAll('#optionsContainer button');
-            buttons.forEach(btn => { btn.disabled = disabled; });
+            document.querySelectorAll('#optionsContainer button').forEach(btn => {
+                btn.disabled = disabled;
+            });
         }
 
         /* =========================================================
-           6. LOGIKA 3 MODE PERMAINAN
+           7. LOGIKA 5 MODE PERMAINAN
            ========================================================= */
         function nextQuestion() {
             state.isLocked = false;
@@ -547,10 +1054,11 @@
             const stage = document.getElementById('visualStage');
             const badge = document.getElementById('modeBadge');
             const qText = document.getElementById('questionText');
+            const optContainer = document.getElementById('optionsContainer');
             stage.innerHTML = '';
+            optContainer.classList.remove('hidden');
 
             if (state.mode === 'hitung') {
-                // Mode 1: Hitung Benda (1 - 10)
                 badge.textContent = 'Hitung Benda';
                 badge.className = 'inline-block text-xs sm:text-sm font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-pink-100 text-pink-600 mb-1';
 
@@ -584,11 +1092,10 @@
                     stage.appendChild(item);
                 }
 
-                renderOptions(state.currentTarget);
+                renderOptions(generateUniqueNumberOptions(state.currentTarget, 1, 10));
                 setTimeout(() => speak(speech), 200);
 
             } else if (state.mode === 'kenal') {
-                // Mode 2: Kenali Angka (1 - 10)
                 badge.textContent = 'Kenali Angka';
                 badge.className = 'inline-block text-xs sm:text-sm font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-700 mb-1';
 
@@ -604,17 +1111,16 @@
                 bigSpeaker.onclick = repeatQuestion;
                 stage.appendChild(bigSpeaker);
 
-                renderOptions(state.currentTarget);
+                renderOptions(generateUniqueNumberOptions(state.currentTarget, 1, 10));
                 setTimeout(() => speak(speech), 200);
 
             } else if (state.mode === 'tambah') {
-                // Mode 3: Tambah Seru (hasil maksimal 10)
-                badge.textContent = 'Tambah Seru';
+                badge.textContent = 'Penjumlahan';
                 badge.className = 'inline-block text-xs sm:text-sm font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-violet-100 text-violet-700 mb-1';
 
-                const a = Math.floor(Math.random() * 5) + 1;          // 1 - 5
+                const a = Math.floor(Math.random() * 5) + 1;
                 const maxB = Math.min(5, 10 - a);
-                const b = Math.floor(Math.random() * maxB) + 1;       // hasil maks 10
+                const b = Math.floor(Math.random() * maxB) + 1;
                 state.currentTarget = a + b;
                 state.currentTheme = themes[Math.floor(Math.random() * themes.length)];
 
@@ -648,20 +1154,522 @@
                 stage.appendChild(plusSign);
                 stage.appendChild(groupB);
 
-                renderOptions(state.currentTarget);
+                renderOptions(generateUniqueNumberOptions(state.currentTarget, 1, 10));
+                setTimeout(() => speak(speech), 200);
+
+            } else if (state.mode === 'kurang') {
+                badge.textContent = 'Pengurangan';
+                badge.className = 'inline-block text-xs sm:text-sm font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-orange-100 text-orange-700 mb-1';
+
+                const a = Math.floor(Math.random() * 7) + 3; // 3 - 9
+                const b = Math.floor(Math.random() * (a - 1)) + 1; // hasil minimal 1
+                state.currentTarget = a - b;
+                state.currentTheme = themes[Math.floor(Math.random() * themes.length)];
+
+                const speech = `Ghani, ada ${numberWords[a]} ${state.currentTheme.name}, diambil ${numberWords[b]}. Sisa berapa ya?`;
+                state.currentQuestionSpeech = speech;
+                qText.textContent = `${a} - ${b} = ?`;
+
+                const groupWrap = document.createElement('div');
+                groupWrap.className = 'flex flex-wrap items-center justify-center gap-2 sm:gap-3';
+                for (let i = 0; i < a; i++) {
+                    const item = document.createElement('div');
+                    const isRemoved = i >= state.currentTarget;
+                    item.className = `bg-amber-50 border-4 border-white rounded-2xl w-14 h-14 sm:w-18 sm:h-18 flex items-center justify-center text-3xl sm:text-4xl shadow-sm pop-in ${isRemoved ? 'crossed-item' : ''}`;
+                    item.textContent = state.currentTheme.emoji;
+                    groupWrap.appendChild(item);
+                }
+                stage.appendChild(groupWrap);
+
+                renderOptions(generateUniqueNumberOptions(state.currentTarget, 1, 10));
+                setTimeout(() => speak(speech), 200);
+
+            } else if (state.mode === 'jari') {
+                badge.textContent = 'Hitung Jari';
+                badge.className = 'inline-block text-xs sm:text-sm font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-amber-100 text-amber-700 mb-1';
+
+                const a = Math.floor(Math.random() * 5) + 1;
+                const b = Math.floor(Math.random() * 5) + 1;
+                state.currentTarget = a + b;
+
+                const speech = `Ghani, ayo hitung jari! ${numberWords[a]} jari ditambah ${numberWords[b]} jari, jadi berapa semuanya?`;
+                state.currentQuestionSpeech = speech;
+                qText.textContent = `${a} + ${b} jari = ?`;
+
+                const cardA = document.createElement('button');
+                cardA.type = 'button';
+                cardA.className = 'btn-chunky shadow-yellow bg-amber-50 border-4 border-amber-200 rounded-[2rem] p-4 sm:p-5 flex flex-col items-center gap-1 min-w-[115px] sm:min-w-[140px]';
+                cardA.innerHTML = `<span class="text-6xl sm:text-7xl">${fingerEmojis[a]}</span><span class="text-2xl font-bold text-amber-700">${a} jari</span>`;
+                cardA.onclick = () => {
+                    ensureAudioCtx();
+                    sfxCount(a);
+                    speak(`${numberWords[a]} jari`);
+                };
+
+                const plusSign = document.createElement('div');
+                plusSign.className = 'text-4xl sm:text-5xl font-bold text-amber-500 px-1';
+                plusSign.textContent = '+';
+
+                const cardB = document.createElement('button');
+                cardB.type = 'button';
+                cardB.className = 'btn-chunky shadow-yellow bg-amber-50 border-4 border-amber-200 rounded-[2rem] p-4 sm:p-5 flex flex-col items-center gap-1 min-w-[115px] sm:min-w-[140px]';
+                cardB.innerHTML = `<span class="text-6xl sm:text-7xl">${fingerEmojis[b]}</span><span class="text-2xl font-bold text-amber-700">${b} jari</span>`;
+                cardB.onclick = () => {
+                    ensureAudioCtx();
+                    sfxCount(b);
+                    speak(`${numberWords[b]} jari`);
+                };
+
+                stage.appendChild(cardA);
+                stage.appendChild(plusSign);
+                stage.appendChild(cardB);
+
+                renderOptions(generateUniqueNumberOptions(state.currentTarget, 2, 10));
+                setTimeout(() => speak(speech), 200);
+
+            } else if (state.mode === 'cocok') {
+                const cat = themedCategories[Math.floor(Math.random() * themedCategories.length)];
+                const theme = cat.items[Math.floor(Math.random() * cat.items.length)];
+                state.countedNumber = 0;
+                state.currentTheme = theme;
+                state.currentTarget = Math.floor(Math.random() * 10) + 1;
+
+                badge.textContent = `Cocokkan Gambar • ${cat.label}`;
+                badge.className = 'inline-block text-xs sm:text-sm font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-teal-100 text-teal-700 mb-1';
+
+                const speech = `Ghani, ayo sentuh dan hitung ${theme.name}, lalu pasangkan dengan angkanya!`;
+                state.currentQuestionSpeech = speech;
+                qText.textContent = `Pasangkan gambar ${theme.name} dengan angkanya!`;
+
+                for (let i = 0; i < state.currentTarget; i++) {
+                    const item = document.createElement('button');
+                    item.type = 'button';
+                    item.className = 'relative bg-teal-50 hover:bg-teal-100 border-4 border-white rounded-2xl w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center text-4xl sm:text-5xl shadow-sm active:scale-90 transition pop-in';
+                    item.textContent = theme.emoji;
+                    item.dataset.counted = '0';
+                    item.onclick = () => {
+                        if (state.isLocked || item.dataset.counted === '1') return;
+                        ensureAudioCtx();
+                        state.countedNumber++;
+                        item.dataset.counted = '1';
+                        sfxCount(state.countedNumber);
+                        speak(numberWords[state.countedNumber]);
+
+                        const numBadge = document.createElement('span');
+                        numBadge.className = 'count-badge';
+                        numBadge.textContent = state.countedNumber;
+                        item.appendChild(numBadge);
+                    };
+                    stage.appendChild(item);
+                }
+
+                renderOptions(generateUniqueNumberOptions(state.currentTarget, 1, 10));
+                setTimeout(() => speak(speech), 200);
+
+            } else if (state.mode === 'banding') {
+                badge.textContent = 'Lebih Banyak';
+                badge.className = 'inline-block text-xs sm:text-sm font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-indigo-100 text-indigo-700 mb-1';
+
+                const theme = themes[Math.floor(Math.random() * themes.length)];
+                const countLeft = Math.floor(Math.random() * 8) + 1;
+                let countRight = countLeft;
+                while (countRight === countLeft) {
+                    countRight = Math.floor(Math.random() * 8) + 1;
+                }
+
+                state.currentTarget = countLeft > countRight ? 'kiri' : 'kanan';
+                const speech = `Ghani, kotak mana yang ${theme.name}-nya lebih banyak? Kiri atau kanan?`;
+                state.currentQuestionSpeech = speech;
+                qText.textContent = `Mana ${theme.name} yang lebih banyak?`;
+
+                const wrap = document.createElement('div');
+                wrap.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4 w-full';
+
+                const createCompareBox = (side, label, count, colorClass, shadowClass) => {
+                    const box = document.createElement('button');
+                    box.type = 'button';
+                    box.className = `btn-chunky ${shadowClass} ${colorClass} border-4 border-white rounded-[2rem] p-4 sm:p-5 flex flex-col items-center justify-between gap-3 min-h-[170px]`;
+                    box.innerHTML = `<span class="text-sm sm:text-base font-bold uppercase tracking-wider bg-white/80 text-slate-700 px-3 py-0.5 rounded-full">${label}</span>`;
+                    const icons = document.createElement('div');
+                    icons.className = 'flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 flex-1';
+                    for (let i = 0; i < count; i++) {
+                        const s = document.createElement('span');
+                        s.className = 'text-3xl sm:text-4xl';
+                        s.textContent = theme.emoji;
+                        icons.appendChild(s);
+                    }
+                    box.appendChild(icons);
+                    box.onclick = () => checkAnswer(side, box);
+                    return box;
+                };
+
+                wrap.appendChild(createCompareBox('kiri', 'Kotak Kiri', countLeft, 'bg-sky-100', 'shadow-blue'));
+                wrap.appendChild(createCompareBox('kanan', 'Kotak Kanan', countRight, 'bg-pink-100', 'shadow-pink'));
+                stage.appendChild(wrap);
+
+                // Sembunyikan baris opsi angka karena anak langsung memilih Kotak Kiri / Kanan
+                optContainer.classList.add('hidden');
+                optContainer.innerHTML = '';
+
+                setTimeout(() => speak(speech), 200);
+
+            } else if (state.mode === 'huruf_tebak') {
+                badge.textContent = 'Tebak Huruf';
+                badge.className = 'inline-block text-xs sm:text-sm font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-pink-100 text-pink-700 mb-1';
+
+                const targetItem = alphabetData[Math.floor(Math.random() * alphabetData.length)];
+                state.currentTarget = targetItem.letter;
+
+                const speech = `Ghani, mana huruf ${targetItem.letter}, untuk ${targetItem.word}?`;
+                state.currentQuestionSpeech = speech;
+                qText.textContent = `Mana huruf ${targetItem.letter}?`;
+
+                const hintBtn = document.createElement('button');
+                hintBtn.type = 'button';
+                hintBtn.className = 'btn-chunky shadow-pink bg-gradient-to-b from-pink-300 to-pink-400 text-white border-4 border-white rounded-[2rem] px-8 py-5 flex flex-col items-center gap-1';
+                hintBtn.innerHTML = `<span class="text-6xl sm:text-7xl">${targetItem.emoji}</span><span class="text-lg sm:text-xl font-bold">${targetItem.word}</span>`;
+                hintBtn.onclick = repeatQuestion;
+                stage.appendChild(hintBtn);
+
+                renderOptions(generateUniqueLetterOptions(targetItem.letter));
+                setTimeout(() => speak(speech), 200);
+
+            } else if (state.mode === 'huruf_buru') {
+                badge.textContent = 'Berburu Huruf';
+                badge.className = 'inline-block text-xs sm:text-sm font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-violet-100 text-violet-700 mb-1';
+
+                const targetItem = alphabetData[Math.floor(Math.random() * alphabetData.length)];
+                state.currentTarget = targetItem.letter;
+
+                const speech = `Ayo temukan huruf ${targetItem.letter}!`;
+                state.currentQuestionSpeech = speech;
+                qText.textContent = `Ayo temukan huruf ${targetItem.letter}!`;
+
+                // Buat 9 pilihan huruf unik (1 target + 8 pengecoh acak)
+                const pool = new Set([targetItem.letter]);
+                let safety = 0;
+                while (pool.size < 9 && safety < 100) {
+                    safety++;
+                    const randItem = alphabetData[Math.floor(Math.random() * alphabetData.length)];
+                    pool.add(randItem.letter);
+                }
+                const choices = shuffleArray(Array.from(pool));
+
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-3 gap-3 sm:gap-4 w-full max-w-md';
+                const btnColors = [
+                    'bg-pink-400 shadow-pink',
+                    'bg-sky-400 shadow-blue',
+                    'bg-emerald-400 shadow-green',
+                    'bg-violet-400 shadow-purple',
+                    'bg-orange-400 shadow-orange',
+                    'bg-teal-400 shadow-teal'
+                ];
+
+                choices.forEach((letter, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `btn-chunky ${btnColors[idx % btnColors.length]} text-white rounded-[1.5rem] py-4 sm:py-6 text-4xl sm:text-5xl font-bold border-4 border-white`;
+                    btn.textContent = letter;
+                    btn.onclick = () => checkAnswer(letter, btn);
+                    grid.appendChild(btn);
+                });
+
+                stage.appendChild(grid);
+
+                // Sembunyikan baris 3 opsi bawah karena pilihan sudah ada di papan buruan
+                optContainer.classList.add('hidden');
+                optContainer.innerHTML = '';
+
+                setTimeout(() => speak(speech), 200);
+
+            } else if (state.mode === 'huruf_cocok') {
+                badge.textContent = 'Cocokkan Huruf';
+                badge.className = 'inline-block text-xs sm:text-sm font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-orange-100 text-orange-700 mb-1';
+
+                const targetItem = alphabetData[Math.floor(Math.random() * alphabetData.length)];
+                state.currentTarget = targetItem.letter;
+
+                const speech = `Ghani, gambar mana yang berawalan huruf ${targetItem.letter}?`;
+                state.currentQuestionSpeech = speech;
+                qText.textContent = `Huruf ${targetItem.letter} untuk gambar apa ya?`;
+
+                // Tampilkan huruf besar yang ingin dicocokkan
+                const letterBtn = document.createElement('button');
+                letterBtn.type = 'button';
+                letterBtn.className = 'btn-chunky shadow-orange bg-gradient-to-b from-orange-300 to-orange-400 text-white border-4 border-white rounded-[2rem] px-10 py-5 flex flex-col items-center gap-1';
+                letterBtn.innerHTML = `<span class="text-6xl sm:text-7xl font-bold leading-none">${targetItem.letter} ${targetItem.letter.toLowerCase()}</span><span class="text-base sm:text-lg font-bold mt-1">🔊 Dengar Huruf</span>`;
+                letterBtn.onclick = repeatQuestion;
+                stage.appendChild(letterBtn);
+
+                // Buat 3 pilihan gambar unik (1 benar + 2 pengecoh)
+                const choiceItems = [targetItem];
+                const usedLetters = new Set([targetItem.letter]);
+                let safety = 0;
+                while (choiceItems.length < 3 && safety < 100) {
+                    safety++;
+                    const randItem = alphabetData[Math.floor(Math.random() * alphabetData.length)];
+                    if (!usedLetters.has(randItem.letter)) {
+                        usedLetters.add(randItem.letter);
+                        choiceItems.push(randItem);
+                    }
+                }
+                shuffleArray(choiceItems);
+
+                // Render 3 kartu gambar dengan label kata di baris opsi bawah
+                optContainer.innerHTML = '';
+                const styles = [
+                    'bg-pink-400 shadow-pink',
+                    'bg-sky-400 shadow-blue',
+                    'bg-emerald-400 shadow-green'
+                ];
+                choiceItems.forEach((item, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `btn-chunky ${styles[idx % styles.length]} text-white rounded-[1.8rem] py-4 px-2 sm:py-5 flex flex-col items-center justify-center gap-1 border-4 border-white`;
+                    btn.innerHTML = `<span class="text-5xl sm:text-6xl drop-shadow">${item.emoji}</span><span class="text-base sm:text-xl font-bold">${item.word}</span>`;
+                    btn.onclick = () => checkAnswer(item.letter, btn);
+                    optContainer.appendChild(btn);
+                });
+
+                setTimeout(() => speak(speech), 200);
+
+            } else if (state.mode === 'suku_kata') {
+                badge.textContent = 'Susun Suku Kata';
+                badge.className = 'inline-block text-xs sm:text-sm font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-indigo-100 text-indigo-700 mb-1';
+
+                const consonant = syllableConsonants[Math.floor(Math.random() * syllableConsonants.length)];
+                const vowel = syllableVowels[Math.floor(Math.random() * syllableVowels.length)];
+                const targetSyllable = consonant + vowel;
+                state.currentTarget = targetSyllable;
+
+                const speech = `Ghani, huruf ${consonant} digabung ${vowel}, dibaca ${targetSyllable.toLowerCase()}. Ayo pilih suku kata ${targetSyllable.toLowerCase()}!`;
+                state.currentQuestionSpeech = speech;
+                qText.textContent = `${consonant} + ${vowel} = ?`;
+
+                // Visual penggabungan huruf konsonan + vokal
+                const wrap = document.createElement('div');
+                wrap.className = 'flex items-center justify-center gap-2 sm:gap-4 w-full';
+
+                const boxC = document.createElement('button');
+                boxC.type = 'button';
+                boxC.className = 'btn-chunky shadow-pink bg-pink-400 text-white border-4 border-white rounded-[1.8rem] w-20 h-20 sm:w-24 sm:h-24 text-5xl sm:text-6xl font-bold flex items-center justify-center';
+                boxC.textContent = consonant;
+                boxC.onclick = () => {
+                    ensureAudioCtx();
+                    sfxClick();
+                    speak(`Huruf ${consonant}`);
+                };
+
+                const plusSign = document.createElement('div');
+                plusSign.className = 'text-4xl sm:text-5xl font-bold text-indigo-500';
+                plusSign.textContent = '+';
+
+                const boxV = document.createElement('button');
+                boxV.type = 'button';
+                boxV.className = 'btn-chunky shadow-blue bg-sky-400 text-white border-4 border-white rounded-[1.8rem] w-20 h-20 sm:w-24 sm:h-24 text-5xl sm:text-6xl font-bold flex items-center justify-center';
+                boxV.textContent = vowel;
+                boxV.onclick = () => {
+                    ensureAudioCtx();
+                    sfxClick();
+                    speak(`Huruf ${vowel}`);
+                };
+
+                wrap.appendChild(boxC);
+                wrap.appendChild(plusSign);
+                wrap.appendChild(boxV);
+                stage.appendChild(wrap);
+
+                // Baris contoh suku kata lengkap (misal: BA - BI - BU - BE - BO)
+                const strip = document.createElement('div');
+                strip.className = 'flex flex-wrap items-center justify-center gap-2 mt-2 w-full';
+                syllableVowels.forEach(v => {
+                    const syl = consonant + v;
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'btn-chunky shadow-white bg-indigo-50 border-2 border-indigo-200 text-indigo-700 rounded-xl px-3 py-1.5 text-lg sm:text-xl font-bold';
+                    chip.textContent = syl;
+                    chip.onclick = () => {
+                        ensureAudioCtx();
+                        sfxClick();
+                        speak(syl.toLowerCase());
+                    };
+                    strip.appendChild(chip);
+                });
+                stage.appendChild(strip);
+
+                // 3 pilihan suku kata unik dengan konsonan sama
+                const optSet = new Set([targetSyllable]);
+                let safety = 0;
+                while (optSet.size < 3 && safety < 50) {
+                    safety++;
+                    const randV = syllableVowels[Math.floor(Math.random() * syllableVowels.length)];
+                    optSet.add(consonant + randV);
+                }
+                renderOptions(shuffleArray(Array.from(optSet)));
+                setTimeout(() => speak(speech), 200);
+
+            } else if (state.mode === 'susun_kata') {
+                badge.textContent = 'Susun Kata';
+                badge.className = 'inline-block text-xs sm:text-sm font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-rose-100 text-rose-700 mb-1';
+
+                const item = simpleWords[Math.floor(Math.random() * simpleWords.length)];
+                const targetWord = item.word;
+                const letters = targetWord.split('');
+                state.currentTarget = targetWord;
+
+                const speech = `Ghani, ayo susun huruf menjadi kata ${targetWord.toLowerCase()}!`;
+                state.currentQuestionSpeech = speech;
+                qText.textContent = `Susun huruf menjadi kata ${targetWord}!`;
+
+                // Hint gambar & suara kata
+                const hintBtn = document.createElement('button');
+                hintBtn.type = 'button';
+                hintBtn.className = 'btn-chunky shadow-rose bg-gradient-to-b from-rose-300 to-rose-400 text-white border-4 border-white rounded-[2rem] px-7 py-3 flex items-center gap-3';
+                hintBtn.innerHTML = `<span class="text-5xl sm:text-6xl">${item.emoji}</span><span class="text-2xl sm:text-3xl font-bold tracking-widest">${letters.join(' – ')}</span>`;
+                hintBtn.onclick = repeatQuestion;
+                stage.appendChild(hintBtn);
+
+                // Baris slot huruf yang sedang disusun
+                const slotWrap = document.createElement('div');
+                slotWrap.className = 'flex items-center justify-center gap-2 sm:gap-3 mt-2 w-full';
+                const slots = [];
+                letters.forEach(() => {
+                    const slot = document.createElement('div');
+                    slot.className = 'w-14 h-16 sm:w-16 sm:h-20 bg-white border-4 border-dashed border-rose-300 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl font-bold text-rose-600 shadow-inner';
+                    slot.textContent = '?';
+                    slotWrap.appendChild(slot);
+                    slots.push(slot);
+                });
+                stage.appendChild(slotWrap);
+
+                // Acak huruf untuk tombol pilihan
+                const scrambled = shuffleArray(letters.map((ch, idx) => ({ ch, id: idx })));
+                const usedOrder = [];
+
+                const poolWrap = document.createElement('div');
+                poolWrap.className = 'flex flex-wrap items-center justify-center gap-3 mt-3 w-full';
+
+                const colors = [
+                    'bg-pink-400 shadow-pink',
+                    'bg-sky-400 shadow-blue',
+                    'bg-emerald-400 shadow-green',
+                    'bg-violet-400 shadow-purple',
+                    'bg-orange-400 shadow-orange'
+                ];
+
+                const letterBtns = [];
+                scrambled.forEach((obj, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `btn-chunky ${colors[idx % colors.length]} text-white border-4 border-white rounded-2xl w-16 h-16 sm:w-20 sm:h-20 text-3xl sm:text-4xl font-bold flex items-center justify-center`;
+                    btn.textContent = obj.ch;
+                    btn.onclick = () => {
+                        if (state.isLocked || btn.disabled) return;
+                        ensureAudioCtx();
+                        sfxCount(usedOrder.length + 1);
+                        speak(obj.ch);
+
+                        btn.disabled = true;
+                        btn.classList.add('opacity-40');
+                        usedOrder.push({ btn, ch: obj.ch });
+
+                        const pos = usedOrder.length - 1;
+                        slots[pos].textContent = obj.ch;
+                        slots[pos].classList.remove('border-dashed', 'border-rose-300');
+                        slots[pos].classList.add('border-solid', 'border-rose-500', 'bg-rose-50', 'pop-in');
+
+                        if (usedOrder.length === letters.length) {
+                            const built = usedOrder.map(x => x.ch).join('');
+                            if (built === targetWord) {
+                                state.isLocked = true;
+                                state.stars++;
+                                document.getElementById('starCount').textContent = state.stars;
+                                sfxCorrect();
+
+                                const isMilestone = (state.stars > 0 && state.stars % 5 === 0);
+                                launchConfetti(isMilestone ? 55 : 28);
+                                const praise = isMilestone
+                                    ? `Luar biasa Ghani! ${targetWord.toLowerCase()}! Sudah ${state.stars} bintang!`
+                                    : `Hebat Ghani! ${letters.join(', ')}, dibaca ${targetWord.toLowerCase()}!`;
+                                speak(praise);
+
+                                showFeedback(
+                                    item.emoji,
+                                    `${targetWord}!`,
+                                    isMilestone ? `Hore! ${state.stars} bintang untuk Ghani! ⭐⭐⭐` : 'Hebat Ghani! Dapat 1 bintang ⭐'
+                                );
+
+                                clearTimeout(state.nextQuestionTimer);
+                                state.nextQuestionTimer = setTimeout(() => {
+                                    hideFeedback();
+                                    nextQuestion();
+                                }, isMilestone ? 3000 : 2300);
+                            } else {
+                                sfxWrong();
+                                slotWrap.classList.remove('shake-anim');
+                                void slotWrap.offsetWidth;
+                                slotWrap.classList.add('shake-anim');
+                                speak(`Belum tepat Ghani, ayo susun lagi kata ${targetWord.toLowerCase()}!`);
+                                setTimeout(() => {
+                                    usedOrder.length = 0;
+                                    slots.forEach(s => {
+                                        s.textContent = '?';
+                                        s.classList.add('border-dashed', 'border-rose-300');
+                                        s.classList.remove('border-solid', 'border-rose-500', 'bg-rose-50', 'pop-in');
+                                    });
+                                    letterBtns.forEach(b => {
+                                        b.disabled = false;
+                                        b.classList.remove('opacity-40');
+                                    });
+                                }, 700);
+                            }
+                        }
+                    };
+                    poolWrap.appendChild(btn);
+                    letterBtns.push(btn);
+                });
+
+                stage.appendChild(poolWrap);
+
+                // Tombol ulangi susunan jika anak ingin menghapus & menyusun ulang
+                const resetBtn = document.createElement('button');
+                resetBtn.type = 'button';
+                resetBtn.className = 'btn-chunky shadow-white bg-white border-4 border-slate-200 text-slate-600 rounded-full px-5 py-2 text-base font-bold mt-2';
+                resetBtn.textContent = '🔄 Ulangi Susunan';
+                resetBtn.onclick = () => {
+                    if (state.isLocked) return;
+                    ensureAudioCtx();
+                    sfxClick();
+                    usedOrder.length = 0;
+                    slots.forEach(s => {
+                        s.textContent = '?';
+                        s.classList.add('border-dashed', 'border-rose-300');
+                        s.classList.remove('border-solid', 'border-rose-500', 'bg-rose-50', 'pop-in');
+                    });
+                    letterBtns.forEach(b => {
+                        b.disabled = false;
+                        b.classList.remove('opacity-40');
+                    });
+                };
+                stage.appendChild(resetBtn);
+
+                // Sembunyikan baris 3 opsi bawah karena pilihan huruf ada di dalam stage
+                optContainer.classList.add('hidden');
+                optContainer.innerHTML = '';
+
                 setTimeout(() => speak(speech), 200);
             }
         }
 
         /* =========================================================
-           7. CEK JAWABAN (ANTI DOUBLE-CLICK & PERAYAAN 5 BINTANG)
+           8. CEK JAWABAN & PERAYAAN
            ========================================================= */
         function checkAnswer(selected, btnElement) {
             if (state.isLocked) return;
             ensureAudioCtx();
 
             if (selected === state.currentTarget) {
-                // Langsung kunci agar spam klik tidak menambah bintang ganda
                 state.isLocked = true;
                 setOptionsDisabled(true);
 
@@ -689,11 +1697,10 @@
                     hideFeedback();
                     nextQuestion();
                 }, isMilestone ? 3000 : 2100);
-
             } else {
                 sfxWrong();
                 btnElement.classList.remove('shake-anim');
-                void btnElement.offsetWidth; // trigger reflow
+                void btnElement.offsetWidth;
                 btnElement.classList.add('shake-anim');
                 speak(tryAgainPhrases[Math.floor(Math.random() * tryAgainPhrases.length)]);
             }
@@ -711,7 +1718,7 @@
         }
 
         /* =========================================================
-           8. KONFETI DENGAN PEMBERSIHAN OTOMATIS (ANTI LAG)
+           9. KONFETI DENGAN PEMBERSIHAN OTOMATIS
            ========================================================= */
         function launchConfetti(count = 28) {
             const container = document.getElementById('confettiContainer');
@@ -722,7 +1729,7 @@
                 piece.className = 'confetti-piece';
 
                 const size = Math.random() * 10 + 8;
-                const duration = Math.random() * 1.1 + 1.4; // 1.4s - 2.5s
+                const duration = Math.random() * 1.1 + 1.4;
                 const delay = Math.random() * 0.25;
 
                 piece.style.width = `${size}px`;
@@ -735,7 +1742,6 @@
 
                 container.appendChild(piece);
 
-                // Bersihkan elemen setelah animasi selesai agar tidak membebani memori
                 const cleanupMs = (duration + delay) * 1000 + 150;
                 setTimeout(() => {
                     if (piece.parentNode) piece.parentNode.removeChild(piece);
